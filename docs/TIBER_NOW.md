@@ -6,7 +6,7 @@ TIBER is an independent football research project supported by models and open-s
 
 You can follow the public research below without a GitHub account, coding setup or AI agent. Open a question to read its evidence, competing explanations and dated follow-ups. A research note is an investigation; its status tells you whether anything is ready to use.
 
-**Publication record:** Joe approved and published the November 13 edition through the merged [PR #420 backlog cleanup](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/420). The post-publication candidate remains open and unmerged in [PR #437](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/437); it was marked ready for review outside this refresh, and this November 22 preparation preserves that state without requesting reviewers. The update remains unpublished until separate maintainer review and merge. Publishing source or documentation does not establish hosted availability, source admission or a validated football result.
+**Publication record:** Joe approved and published the November 13 edition through the merged [PR #420 backlog cleanup](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/420). The November 22 edition was approved and published through [PR #437](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/437), merged to main as [cd2b547](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/commit/cd2b54791a4f7bbac3f0a6b5f6e5432788423f2b). Publishing this documentation does not establish hosted availability, source admission or a validated football result.
 
 ## Active research
 
