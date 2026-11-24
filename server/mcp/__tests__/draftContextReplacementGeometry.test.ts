@@ -72,4 +72,18 @@ describe('draft-context replacement geometry', () => {
     expect(result.replacementRank.RB).toBe(30);
     expect(result.replacementRank.TE).toBe(15);
   });
+
+  test('reports a null replacement rank, not 1, for a position with zero starter demand', () => {
+    const result = calculateReplacementGeometry(
+      10,
+      { QB: 0, RB: 2, WR: 2, TE: 0, FLEX: 2 },
+      { RB: 0.5, WR: 0.5, TE: 0 },
+    );
+
+    expect(result.starterDemand.QB).toBe(0);
+    expect(result.starterDemand.TE).toBe(0);
+    expect(result.replacementRank.QB).toBeNull();
+    expect(result.replacementRank.TE).toBeNull();
+    expect(result.replacementRank.RB).toBe(33);
+  });
 });

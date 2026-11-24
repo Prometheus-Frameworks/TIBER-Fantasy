@@ -84,8 +84,9 @@ export function calculateReplacementGeometry(
     TE: demandNumerator(starters.TE, weights.TE),
   };
   const toDemand = (numerator: bigint) => Number(numerator) / Number(weights.total);
-  const toRank = (numerator: bigint) =>
-    Math.max(1, Number(ceilDiv(numerator * bufferFactorPpm, weights.total * PPM)));
+  // A position with zero starter demand has no replacement level in this league: null, not rank 1.
+  const toRank = (numerator: bigint): number | null =>
+    numerator === ZERO ? null : Number(ceilDiv(numerator * bufferFactorPpm, weights.total * PPM));
 
   const flexAllocation: FlexAllocation = {
     RB: Number(weights.RB) / Number(weights.total),
