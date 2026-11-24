@@ -27,29 +27,41 @@ export class FlexAllocationValidationError extends Error {
   }
 }
 
+// Fractional inputs (flex weights, buffer) are quantized to parts-per-million and all rank
+// arithmetic runs on BigInt, so whole-number demand such as 50 * 1.1 lands exactly on 55
+// instead of 55.00000000000001 -> 56.
+const PPM = BigInt(1_000_000);
+const ZERO = BigInt(0);
+const ONE = BigInt(1);
+
+function toPpm(value: number): bigint {
+  return BigInt(Math.round(value * 1_000_000));
+}
+
+function ceilDiv(numerator: bigint, denominator: bigint): bigint {
+  return (numerator + denominator - ONE) / denominator;
+}
+
+type FlexWeightsPpm = { RB: bigint; WR: bigint; TE: bigint; total: bigint };
+
 // Caller weights are used as given (normalized to sum to 1) or rejected. There is no silent
 // fallback to the default split: weights that are non-finite, negative, or sum to zero throw.
-function normalizeFlexAllocation(configured?: FlexAllocation): {
-  allocation: FlexAllocation;
-  source: FlexAllocationSource;
-} {
-  if (!configured) {
-    return { allocation: { ...DEFAULT_FLEX_ALLOCATION }, source: 'forecast_default_35_50_15' };
-  }
+function resolveFlexWeights(configured?: FlexAllocation): { weights: FlexWeightsPpm; source: FlexAllocationSource } {
+  const source: FlexAllocationSource = configured ? 'caller_supplied_normalized' : 'forecast_default_35_50_15';
+  const raw = configured ?? DEFAULT_FLEX_ALLOCATION;
 
-  const weights = [configured.RB, configured.WR, configured.TE];
-  if (weights.some((weight) => !Number.isFinite(weight) || weight < 0)) {
+  if (configured && [configured.RB, configured.WR, configured.TE].some((w) => !Number.isFinite(w) || w < 0)) {
     throw new FlexAllocationValidationError('flexAllocation weights must be finite and non-negative', configured);
   }
-  const total = configured.RB + configured.WR + configured.TE;
-  if (total <= 0) {
+  const RB = toPpm(raw.RB);
+  const WR = toPpm(raw.WR);
+  const TE = toPpm(raw.TE);
+  const total = RB + WR + TE;
+  if (configured && total <= ZERO) {
     throw new FlexAllocationValidationError('flexAllocation weights must sum to more than zero', configured);
   }
 
-  return {
-    allocation: { RB: configured.RB / total, WR: configured.WR / total, TE: configured.TE / total },
-    source: 'caller_supplied_normalized',
-  };
+  return { weights: { RB, WR, TE, total }, source };
 }
 
 export function calculateReplacementGeometry(
@@ -58,21 +70,39 @@ export function calculateReplacementGeometry(
   configuredFlexAllocation?: FlexAllocation,
   replacementBuffer = DEFAULT_REPLACEMENT_BUFFER,
 ) {
-  const { allocation: flexAllocation, source: flexAllocationSource } =
-    normalizeFlexAllocation(configuredFlexAllocation);
+  const { weights, source: flexAllocationSource } = resolveFlexWeights(configuredFlexAllocation);
   const flexSlots = teams * starters.FLEX;
-  const starterDemand = {
-    QB: teams * starters.QB,
-    RB: teams * starters.RB + flexSlots * flexAllocation.RB,
-    WR: teams * starters.WR + flexSlots * flexAllocation.WR,
-    TE: teams * starters.TE + flexSlots * flexAllocation.TE,
-  };
+  const bufferFactorPpm = PPM + toPpm(replacementBuffer);
 
+  // Demand for a position is numerator / weights.total (exact rational until reported).
+  const demandNumerator = (perTeam: number, flexWeight: bigint) =>
+    BigInt(teams * perTeam) * weights.total + BigInt(flexSlots) * flexWeight;
+  const numerators = {
+    QB: demandNumerator(starters.QB, ZERO),
+    RB: demandNumerator(starters.RB, weights.RB),
+    WR: demandNumerator(starters.WR, weights.WR),
+    TE: demandNumerator(starters.TE, weights.TE),
+  };
+  const toDemand = (numerator: bigint) => Number(numerator) / Number(weights.total);
+  const toRank = (numerator: bigint) =>
+    Math.max(1, Number(ceilDiv(numerator * bufferFactorPpm, weights.total * PPM)));
+
+  const flexAllocation: FlexAllocation = {
+    RB: Number(weights.RB) / Number(weights.total),
+    WR: Number(weights.WR) / Number(weights.total),
+    TE: Number(weights.TE) / Number(weights.total),
+  };
+  const starterDemand = {
+    QB: toDemand(numerators.QB),
+    RB: toDemand(numerators.RB),
+    WR: toDemand(numerators.WR),
+    TE: toDemand(numerators.TE),
+  };
   const replacementRank = {
-    QB: Math.max(1, Math.ceil(starterDemand.QB * (1 + replacementBuffer))),
-    RB: Math.max(1, Math.ceil(starterDemand.RB * (1 + replacementBuffer))),
-    WR: Math.max(1, Math.ceil(starterDemand.WR * (1 + replacementBuffer))),
-    TE: Math.max(1, Math.ceil(starterDemand.TE * (1 + replacementBuffer))),
+    QB: toRank(numerators.QB),
+    RB: toRank(numerators.RB),
+    WR: toRank(numerators.WR),
+    TE: toRank(numerators.TE),
   };
 
   return {

@@ -54,4 +54,22 @@ describe('draft-context replacement geometry', () => {
     expect(supplied.flexAllocationSource).toBe('caller_supplied_normalized');
     expect(supplied.flexAllocation).toEqual({ RB: 0.5, WR: 0.5, TE: 0 });
   });
+
+  test.each([
+    // WR demand = 10 * WR + 20 flex slots * 0.5 default WR share.
+    [4, 50, 55],
+    [8, 90, 99],
+    [9, 100, 110],
+  ])('WR:%i gives demand %i and replacement rank exactly %i (no float overshoot)', (wr, demand, rank) => {
+    const result = calculateReplacementGeometry(10, { QB: 1, RB: 2, WR: wr, TE: 1, FLEX: 2 });
+    expect(result.starterDemand.WR).toBe(demand);
+    expect(result.replacementRank.WR).toBe(rank);
+  });
+
+  test('still rounds a fractional buffered demand up to the next whole rank', () => {
+    const result = calculateReplacementGeometry(10, { QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 2 });
+    // RB demand 27 * 1.1 = 29.7 -> 30; TE demand 13 * 1.1 = 14.3 -> 15.
+    expect(result.replacementRank.RB).toBe(30);
+    expect(result.replacementRank.TE).toBe(15);
+  });
 });
