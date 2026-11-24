@@ -21,6 +21,7 @@ import {
   STALE_AFTER_DAYS,
 } from './draftContextAdpSnapshot';
 import {
+  AmbiguousCandidateNamesError,
   CandidateNamesValidationError,
   loadTrailingProduction,
   selectAdpCandidates,
@@ -100,6 +101,14 @@ export function buildDraftContextMcpServer(): McpServer {
       try {
         selection = selectAdpCandidates(snapshot.players, candidateNames, limit);
       } catch (error) {
+        if (error instanceof AmbiguousCandidateNamesError) {
+          return structuredError({
+            status: 'ambiguous_candidate_names',
+            reason: error.message,
+            ambiguous_candidates: error.matches,
+            requested: { format, teams },
+          });
+        }
         if (!(error instanceof CandidateNamesValidationError)) throw error;
         return invalidCandidateNames(error, { format, teams });
       }

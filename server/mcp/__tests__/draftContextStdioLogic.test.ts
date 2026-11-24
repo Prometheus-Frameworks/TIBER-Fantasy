@@ -1,4 +1,5 @@
 import {
+  AmbiguousCandidateNamesError,
   CandidateNamesValidationError,
   isExpectedTrailingProductionArtifact,
   selectAdpCandidates,
@@ -94,6 +95,12 @@ describe('draft-context stdio pure logic', () => {
   test('leaves an omitted candidate list as the full board', () => {
     const result = selectAdpCandidates([{ name: 'Alpha' }, { name: 'Beta' }], undefined, 50);
     expect(result.players).toEqual([{ name: 'Alpha' }, { name: 'Beta' }]);
+  });
+
+  test('rejects a normalized name collision before applying the result limit', () => {
+    const board = [{ name: 'Alex Example Jr.' }, { name: 'Alex Example' }];
+    expect(() => selectAdpCandidates(board, ['Alex Example'], 1)).toThrow(AmbiguousCandidateNamesError);
+    expect(selectAdpCandidates(board, undefined, 1).players).toEqual([board[0]]);
   });
 
   test('flags truncation and reports the total match count when the limit cuts results', () => {

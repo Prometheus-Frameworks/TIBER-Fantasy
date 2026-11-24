@@ -73,6 +73,13 @@ export function validateCandidateNames(candidateNames: string[] | undefined): vo
   }
 }
 
+export class AmbiguousCandidateNamesError extends Error {
+  constructor(readonly matches: Array<{ requested_name: string; matching_names: string[] }>) {
+    super('Candidate names match multiple snapshot rows');
+    this.name = 'AmbiguousCandidateNamesError';
+  }
+}
+
 export function selectAdpCandidates<T extends { name: string }>(
   allPlayers: T[],
   candidateNames: string[] | undefined,
@@ -82,8 +89,19 @@ export function selectAdpCandidates<T extends { name: string }>(
   const wanted = candidateNames?.map((name) => ({ raw: name, key: normalizePlayerName(name) }));
   const wantedKeys = new Set(wanted?.map(({ key }) => key));
   const allMatches = allPlayers.filter((player) => !wanted || wantedKeys.has(normalizePlayerName(player.name)));
-  const matched = new Set(allMatches.map((player) => normalizePlayerName(player.name)));
-  const unmatchedCandidates = wanted?.filter(({ key }) => !matched.has(key)).map(({ raw }) => raw) ?? [];
+  const matchesByKey = new Map<string, string[]>();
+  for (const player of allMatches) {
+    const key = normalizePlayerName(player.name);
+    const names = matchesByKey.get(key) ?? [];
+    names.push(player.name);
+    matchesByKey.set(key, names);
+  }
+  const ambiguous = (wanted ?? []).flatMap(({ raw, key }) => {
+    const names = matchesByKey.get(key);
+    return names && names.length > 1 ? [{ requested_name: raw, matching_names: names }] : [];
+  });
+  if (ambiguous.length > 0) throw new AmbiguousCandidateNamesError(ambiguous);
+  const unmatchedCandidates = wanted?.filter(({ key }) => !matchesByKey.has(key)).map(({ raw }) => raw) ?? [];
 
   return {
     players: allMatches.slice(0, limit),
