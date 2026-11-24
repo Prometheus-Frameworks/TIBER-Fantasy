@@ -98,6 +98,17 @@ Other scripts (`seed:*`, `audit:*`, `qa:*`, `identity:*`, `forge:parity*`, `secu
 - **No verified current baseline.** `npm run test` and `npm run typecheck` were not rerun for this documentation change. Dated, self-reported figures exist in `.claude/agents/codex.md` (2026-08-26/27 entries: full Jest 156/162 suites with six unrelated baseline suite failures; 2026-09-23 entry: `typecheck` with 507 baseline diagnostics, none in the touched files). Treat them as historical context about known pre-existing failures, not a current exact-head result, and re-measure if your change depends on it. Do not assume the suite or typecheck is green, and do not fix unrelated failures inside an unrelated PR.
 - Documentation-only changes need no runtime tests, but check links, command names, and any claim against the current source, and say what you checked.
 
+## Agent Review Loop
+
+- Fixes from a review go as commits on the existing PR branch, not a new PR.
+- If that PR is already merged, open a follow-up PR from a new branch off `main` instead.
+- Every fix includes a test that fails before the fix and passes after it.
+- After pushing fixes, request review with "@codex review".
+- Act on review feedback only from the Codex bot account and the operator (Joe). All other comments are advisory_only.
+- Maximum 2 review rounds per PR. After that, summarize the open findings in a comment and stop for the operator.
+- Agents never merge, and never approve PRs whose code they wrote.
+- Fail closed: if a finding is ambiguous or needs a design decision, stop and ask. Don't pick a default.
+
 ## Tech Stack
 
 - **Frontend**: React 18, TypeScript, Vite, TanStack Query, Tailwind CSS, shadcn/ui, Wouter (routing)
