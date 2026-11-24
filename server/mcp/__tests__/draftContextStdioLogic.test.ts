@@ -95,4 +95,17 @@ describe('draft-context stdio pure logic', () => {
     const result = selectAdpCandidates([{ name: 'Alpha' }, { name: 'Beta' }], undefined, 50);
     expect(result.players).toEqual([{ name: 'Alpha' }, { name: 'Beta' }]);
   });
+
+  test('flags truncation and reports the total match count when the limit cuts results', () => {
+    const board = [{ name: 'Alpha' }, { name: 'Beta' }, { name: 'Gamma' }];
+
+    const truncated = selectAdpCandidates(board, ['Alpha', 'Beta', 'Gamma'], 2);
+    expect(truncated.players).toHaveLength(2);
+    expect(truncated.totalMatched).toBe(3);
+    expect(truncated.truncated).toBe(true);
+
+    const complete = selectAdpCandidates(board, undefined, 3);
+    expect(complete.totalMatched).toBe(3);
+    expect(complete.truncated).toBe(false);
+  });
 });

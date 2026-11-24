@@ -88,6 +88,8 @@ export function selectAdpCandidates<T extends { name: string }>(
   return {
     players: allMatches.slice(0, limit),
     unmatchedCandidates,
+    totalMatched: allMatches.length,
+    truncated: allMatches.length > limit,
   };
 }
 

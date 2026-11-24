@@ -96,7 +96,7 @@ export function buildDraftContextMcpServer(): McpServer {
 
       const { path, snapshot } = loaded;
       const freshness = assessSnapshotFreshness(snapshot.source.fetched_at);
-      let selection: { players: AdpPlayer[]; unmatchedCandidates: string[] };
+      let selection: ReturnType<typeof selectAdpCandidates<AdpPlayer>>;
       try {
         selection = selectAdpCandidates(snapshot.players, candidateNames, limit);
       } catch (error) {
@@ -134,6 +134,9 @@ export function buildDraftContextMcpServer(): McpServer {
         ffc_meta: snapshot.ffc_meta ?? null,
         player_count_in_artifact: snapshot.player_count,
         returned_player_count: players.length,
+        matched_player_count: selection.totalMatched,
+        truncated_by_limit: selection.truncated,
+        limit,
         players,
         unmatched_candidates: selection.unmatchedCandidates,
         disclosures: [
