@@ -17,11 +17,14 @@ import {
 import {
   assessSnapshotFreshness,
   loadAdpSnapshot,
+  type AdpPlayer,
   STALE_AFTER_DAYS,
 } from './draftContextAdpSnapshot';
 import {
+  CandidateNamesValidationError,
   loadTrailingProduction,
   selectAdpCandidates,
+  validateCandidateNames,
   unavailableInsufficientPopulation,
 } from './draftContextStdioLogic';
 
@@ -40,6 +43,15 @@ const TRAILING_VOR_METHOD_REFERENCE = {
   method:
     'trailing-season fantasy points as the base metric, VOR against league-specific replacement, operator context layered on top',
 } as const;
+
+function invalidCandidateNames(error: CandidateNamesValidationError, requested: Record<string, unknown>) {
+  return structuredError({
+    status: 'invalid_candidate_names',
+    reason: error.message,
+    invalid_names: error.invalidNames,
+    requested,
+  });
+}
 
 // Input/artifact validation failures: structured JSON body, flagged as a tool error.
 function structuredError(payload: Record<string, unknown>) {
@@ -84,7 +96,13 @@ export function buildDraftContextMcpServer(): McpServer {
 
       const { path, snapshot } = loaded;
       const freshness = assessSnapshotFreshness(snapshot.source.fetched_at);
-      const selection = selectAdpCandidates(snapshot.players, candidateNames, limit);
+      let selection: { players: AdpPlayer[]; unmatchedCandidates: string[] };
+      try {
+        selection = selectAdpCandidates(snapshot.players, candidateNames, limit);
+      } catch (error) {
+        if (!(error instanceof CandidateNamesValidationError)) throw error;
+        return invalidCandidateNames(error, { format, teams });
+      }
       const players = selection.players.map((player) => ({
         name: player.name,
         position: player.position,
@@ -185,6 +203,13 @@ export function buildDraftContextMcpServer(): McpServer {
           ],
           isError: false,
         };
+      }
+
+      try {
+        validateCandidateNames(candidateNames);
+      } catch (error) {
+        if (!(error instanceof CandidateNamesValidationError)) throw error;
+        return invalidCandidateNames(error, { teams, scoring: normalizedScoring });
       }
 
       let geometry: ReturnType<typeof calculateReplacementGeometry>;
