@@ -15,6 +15,12 @@ import {
   type TrailingProductionArtifact,
 } from './draftContextTrailingVor';
 import {
+  assessSnapshotFreshness,
+  loadAdpSnapshot,
+  STALE_AFTER_DAYS,
+  supportedSnapshotShapes,
+} from './draftContextAdpSnapshot';
+import {
   isExpectedTrailingProductionArtifact,
   selectAdpCandidates,
   unavailableInsufficientPopulation,
@@ -22,7 +28,6 @@ import {
 
 const SERVER_NAME = 'tiber-draft-context';
 const SERVER_VERSION = '0.2.0';
-const STALE_AFTER_DAYS = 3;
 const REPLACEMENT_GEOMETRY_REFERENCE = {
   repository: 'Prometheus-Frameworks/TIBER-Forecast',
   path: 'src/calculators/replacement/calculateReplacementBaselines.ts',
@@ -34,46 +39,6 @@ const TRAILING_VOR_METHOD_REFERENCE = {
   method:
     'trailing-season fantasy points as the base metric, VOR against league-specific replacement, operator context layered on top',
 } as const;
-
-const SNAPSHOTS: Record<string, string> = {
-  'ppr:10': 'data/adp/adp_snapshot_latest_ppr_10tm.json',
-  'ppr:12': 'data/adp/adp_snapshot_latest_ppr_12tm.json',
-  'half-ppr:10': 'data/adp/adp_snapshot_latest_half-ppr_10tm.json',
-};
-
-type AdpPlayer = {
-  name: string;
-  position: string;
-  team: string;
-  adp: number;
-  adp_formatted?: string;
-  times_drafted?: number;
-  high?: number;
-  low?: number;
-  stdev?: number;
-  bye?: number;
-};
-
-type AdpSnapshot = {
-  schema_version: string;
-  source: { name: string; url: string; fetched_at: string };
-  params: { format: string; teams: number; year: number };
-  ffc_meta?: Record<string, unknown>;
-  player_count: number;
-  players: AdpPlayer[];
-};
-
-function ageDays(iso: string): number {
-  const ms = Date.now() - Date.parse(iso);
-  return Math.max(0, Math.floor(ms / 86_400_000));
-}
-
-async function loadSnapshot(format: string, teams: number): Promise<{ path: string; snapshot: AdpSnapshot } | null> {
-  const path = SNAPSHOTS[`${format}:${teams}`];
-  if (!path) return null;
-  const text = await readFile(resolve(process.cwd(), path), 'utf8');
-  return { path, snapshot: JSON.parse(text) as AdpSnapshot };
-}
 
 async function loadTrailingProduction(): Promise<{ path: string; artifact: TrailingProductionArtifact } | null> {
   const path = TRAILING_PRODUCTION_CACHE_PATH;
@@ -120,12 +85,9 @@ export function buildDraftContextMcpServer(): McpServer {
       },
     },
     async ({ format, teams, candidateNames, limit = 50 }) => {
-      const loaded = await loadSnapshot(format, teams);
+      const loaded = await loadAdpSnapshot(format, teams);
       if (!loaded) {
-        const supported = Object.keys(SNAPSHOTS).map((key) => {
-          const [supportedFormat, supportedTeams] = key.split(':');
-          return { format: supportedFormat, teams: Number(supportedTeams) };
-        });
+        const supported = supportedSnapshotShapes();
         return {
           content: [
             {
@@ -147,7 +109,7 @@ export function buildDraftContextMcpServer(): McpServer {
       }
 
       const { path, snapshot } = loaded;
-      const daysOld = ageDays(snapshot.source.fetched_at);
+      const freshness = assessSnapshotFreshness(snapshot.source.fetched_at);
       const selection = selectAdpCandidates(snapshot.players, candidateNames, limit);
       const players = selection.players.map((player) => ({
         name: player.name,
@@ -171,8 +133,8 @@ export function buildDraftContextMcpServer(): McpServer {
         schema_version: snapshot.schema_version,
         source_url_recorded_in_artifact: snapshot.source.url,
         fetched_at: snapshot.source.fetched_at,
-        age_days: daysOld,
-        freshness: daysOld > STALE_AFTER_DAYS ? 'stale' : 'current_within_pilot_threshold',
+        age_days: freshness.age_days,
+        freshness: freshness.freshness,
         stale_after_days: STALE_AFTER_DAYS,
         requested: { format, teams },
         artifact_params: snapshot.params,
