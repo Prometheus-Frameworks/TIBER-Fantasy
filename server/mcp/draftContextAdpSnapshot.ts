@@ -38,12 +38,35 @@ export function supportedSnapshotShapes() {
   });
 }
 
-export function assessSnapshotFreshness(fetchedAt: string, nowMs: number = Date.now()) {
-  const ms = nowMs - Date.parse(fetchedAt);
-  const ageDays = Math.max(0, Math.floor(ms / 86_400_000));
+// ISO-8601 date-time with an explicit zone. Date.parse alone accepts inputs such as "1".
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+export type SnapshotFreshness =
+  | { age_days: number; freshness: 'stale' | 'current_within_pilot_threshold'; freshness_reason: null }
+  | {
+      age_days: null;
+      freshness: 'unknown_invalid_fetched_at';
+      freshness_reason: 'missing_fetched_at' | 'unparseable_fetched_at' | 'future_fetched_at';
+    };
+
+function invalidFreshness(
+  reason: 'missing_fetched_at' | 'unparseable_fetched_at' | 'future_fetched_at',
+): SnapshotFreshness {
+  return { age_days: null, freshness: 'unknown_invalid_fetched_at', freshness_reason: reason };
+}
+
+// Fails closed: a missing, unparseable, or future fetched_at is never reported as current.
+export function assessSnapshotFreshness(fetchedAt: unknown, nowMs: number = Date.now()): SnapshotFreshness {
+  if (typeof fetchedAt !== 'string' || fetchedAt.trim() === '') return invalidFreshness('missing_fetched_at');
+  const fetchedMs = Date.parse(fetchedAt);
+  if (!ISO_DATE_TIME.test(fetchedAt) || Number.isNaN(fetchedMs)) return invalidFreshness('unparseable_fetched_at');
+  const ms = nowMs - fetchedMs;
+  if (ms < 0) return invalidFreshness('future_fetched_at');
+  const ageDays = Math.floor(ms / 86_400_000);
   return {
     age_days: ageDays,
     freshness: ageDays > STALE_AFTER_DAYS ? 'stale' : 'current_within_pilot_threshold',
+    freshness_reason: null,
   };
 }
 

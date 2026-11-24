@@ -135,6 +135,7 @@ export function buildDraftContextMcpServer(): McpServer {
         fetched_at: snapshot.source.fetched_at,
         age_days: freshness.age_days,
         freshness: freshness.freshness,
+        freshness_reason: freshness.freshness_reason,
         stale_after_days: STALE_AFTER_DAYS,
         requested: { format, teams },
         artifact_params: snapshot.params,
