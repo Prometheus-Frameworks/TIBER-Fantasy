@@ -105,4 +105,25 @@ describe('draft-context trailing VOR', () => {
       eligible_player_count: 2,
     });
   });
+
+  test('returns null replacement and null VOR for a position the league does not start', () => {
+    const result = calculateTrailingVor(
+      artifact,
+      { QB: null, RB: 2, WR: 2, TE: 2 },
+      ['QB Alpha', 'RB Alpha'],
+    );
+
+    expect(result.status).toBe('available');
+    if (result.status !== 'available') throw new Error('expected available result');
+    expect(result.replacement.QB).toBeNull();
+    expect(result.candidates[0]).toMatchObject({
+      player_name: 'QB Alpha',
+      replacement_rank: null,
+      replacement_player: null,
+      trailing_vor_season_ppr: null,
+      ppg_delta_vs_replacement_context: null,
+      vor_unavailable_reason: 'position_has_no_starter_demand_in_this_league',
+    });
+    expect(result.candidates[1]).toMatchObject({ player_name: 'RB Alpha', trailing_vor_season_ppr: 50 });
+  });
 });
