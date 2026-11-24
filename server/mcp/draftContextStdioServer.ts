@@ -7,6 +7,7 @@ import { z } from 'zod';
 import {
   calculateReplacementGeometry,
   DEFAULT_REPLACEMENT_BUFFER,
+  FlexAllocationValidationError,
 } from './draftContextReplacementGeometry';
 import {
   calculateTrailingVor,
@@ -53,6 +54,11 @@ async function loadTrailingProduction(): Promise<{ path: string; artifact: Trail
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw error;
   }
+}
+
+// Input/artifact validation failures: structured JSON body, flagged as a tool error.
+function structuredError(payload: Record<string, unknown>) {
+  return { content: [{ type: 'text' as const, text: JSON.stringify(payload, null, 2) }], isError: true };
 }
 
 export function buildDraftContextMcpServer(): McpServer {
@@ -213,12 +219,24 @@ export function buildDraftContextMcpServer(): McpServer {
         };
       }
 
-      const geometry = calculateReplacementGeometry(
-        teams,
-        starters,
-        flexAllocation,
-        replacementBuffer ?? DEFAULT_REPLACEMENT_BUFFER,
-      );
+      let geometry: ReturnType<typeof calculateReplacementGeometry>;
+      try {
+        geometry = calculateReplacementGeometry(
+          teams,
+          starters,
+          flexAllocation,
+          replacementBuffer ?? DEFAULT_REPLACEMENT_BUFFER,
+        );
+      } catch (error) {
+        if (!(error instanceof FlexAllocationValidationError)) throw error;
+        return structuredError({
+          status: 'invalid_flex_allocation',
+          reason: error.message,
+          received_flex_allocation: error.received,
+          substitution_performed: false,
+          numeric_vor_available: false,
+        });
+      }
       const replacementRanks = geometry.replacementRank as ReplacementRanks;
 
       let trailingProduction: Awaited<ReturnType<typeof loadTrailingProduction>> = null;
@@ -293,7 +311,7 @@ export function buildDraftContextMcpServer(): McpServer {
                 geometry: {
                   flex_slots_league_wide: geometry.flexSlots,
                   flex_allocation: geometry.flexAllocation,
-                  flex_allocation_source: flexAllocation ? 'caller_supplied_normalized' : 'forecast_default_35_50_15',
+                  flex_allocation_source: geometry.flexAllocationSource,
                   starter_demand: geometry.starterDemand,
                   replacement_buffer: geometry.replacementBuffer,
                   replacement_rank: geometry.replacementRank,

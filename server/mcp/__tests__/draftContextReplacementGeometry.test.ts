@@ -1,4 +1,7 @@
-import { calculateReplacementGeometry } from '../draftContextReplacementGeometry';
+import {
+  calculateReplacementGeometry,
+  FlexAllocationValidationError,
+} from '../draftContextReplacementGeometry';
 
 describe('draft-context replacement geometry', () => {
   test('matches the Forecast v0 geometry for a 10-team 1/2/2/1 + 2 FLEX league', () => {
@@ -29,14 +32,26 @@ describe('draft-context replacement geometry', () => {
     expect(result.replacementRank).toEqual({ QB: 11, RB: 28, WR: 28, TE: 11 });
   });
 
-  test('fails safely to the documented default allocation when configured flex weights sum to zero', () => {
-    const result = calculateReplacementGeometry(
+  test.each([
+    ['sum to zero', { RB: 0, WR: 0, TE: 0 }],
+    ['contain a negative weight', { RB: -0.5, WR: 1, TE: 0.5 }],
+    ['contain a non-finite weight', { RB: Number.NaN, WR: 0.5, TE: 0.5 }],
+  ])('rejects caller flex weights that %s instead of falling back to the default', (_label, weights) => {
+    expect(() =>
+      calculateReplacementGeometry(10, { QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 2 }, weights),
+    ).toThrow(FlexAllocationValidationError);
+  });
+
+  test('labels the allocation source from the weights actually used', () => {
+    const defaulted = calculateReplacementGeometry(10, { QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 2 });
+    expect(defaulted.flexAllocationSource).toBe('forecast_default_35_50_15');
+
+    const supplied = calculateReplacementGeometry(
       10,
       { QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 2 },
-      { RB: 0, WR: 0, TE: 0 },
+      { RB: 1, WR: 1, TE: 0 },
     );
-
-    expect(result.flexAllocation).toEqual({ RB: 0.35, WR: 0.5, TE: 0.15 });
-    expect(result.replacementRank).toEqual({ QB: 11, RB: 30, WR: 33, TE: 15 });
+    expect(supplied.flexAllocationSource).toBe('caller_supplied_normalized');
+    expect(supplied.flexAllocation).toEqual({ RB: 0.5, WR: 0.5, TE: 0 });
   });
 });

@@ -15,18 +15,40 @@ export type FlexAllocation = {
 export const DEFAULT_REPLACEMENT_BUFFER = 0.1;
 export const DEFAULT_FLEX_ALLOCATION = { RB: 0.35, WR: 0.5, TE: 0.15 } as const;
 
-function normalizeFlexAllocation(configured?: FlexAllocation): FlexAllocation {
-  const raw = configured ?? DEFAULT_FLEX_ALLOCATION;
-  const total = raw.RB + raw.WR + raw.TE;
+export type FlexAllocationSource = 'caller_supplied_normalized' | 'forecast_default_35_50_15';
 
+export class FlexAllocationValidationError extends Error {
+  constructor(
+    message: string,
+    readonly received: FlexAllocation,
+  ) {
+    super(message);
+    this.name = 'FlexAllocationValidationError';
+  }
+}
+
+// Caller weights are used as given (normalized to sum to 1) or rejected. There is no silent
+// fallback to the default split: weights that are non-finite, negative, or sum to zero throw.
+function normalizeFlexAllocation(configured?: FlexAllocation): {
+  allocation: FlexAllocation;
+  source: FlexAllocationSource;
+} {
+  if (!configured) {
+    return { allocation: { ...DEFAULT_FLEX_ALLOCATION }, source: 'forecast_default_35_50_15' };
+  }
+
+  const weights = [configured.RB, configured.WR, configured.TE];
+  if (weights.some((weight) => !Number.isFinite(weight) || weight < 0)) {
+    throw new FlexAllocationValidationError('flexAllocation weights must be finite and non-negative', configured);
+  }
+  const total = configured.RB + configured.WR + configured.TE;
   if (total <= 0) {
-    return { ...DEFAULT_FLEX_ALLOCATION };
+    throw new FlexAllocationValidationError('flexAllocation weights must sum to more than zero', configured);
   }
 
   return {
-    RB: raw.RB / total,
-    WR: raw.WR / total,
-    TE: raw.TE / total,
+    allocation: { RB: configured.RB / total, WR: configured.WR / total, TE: configured.TE / total },
+    source: 'caller_supplied_normalized',
   };
 }
 
@@ -36,7 +58,8 @@ export function calculateReplacementGeometry(
   configuredFlexAllocation?: FlexAllocation,
   replacementBuffer = DEFAULT_REPLACEMENT_BUFFER,
 ) {
-  const flexAllocation = normalizeFlexAllocation(configuredFlexAllocation);
+  const { allocation: flexAllocation, source: flexAllocationSource } =
+    normalizeFlexAllocation(configuredFlexAllocation);
   const flexSlots = teams * starters.FLEX;
   const starterDemand = {
     QB: teams * starters.QB,
@@ -54,6 +77,7 @@ export function calculateReplacementGeometry(
 
   return {
     flexAllocation,
+    flexAllocationSource,
     flexSlots,
     starterDemand,
     replacementBuffer,
