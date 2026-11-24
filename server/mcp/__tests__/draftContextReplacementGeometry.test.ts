@@ -86,4 +86,27 @@ describe('draft-context replacement geometry', () => {
     expect(result.replacementRank.TE).toBeNull();
     expect(result.replacementRank.RB).toBe(33);
   });
+
+  test('does not perturb repeating-fraction flex weights before the rank ceiling (Codex #440 r1)', () => {
+    // 12 teams, WR:2, FLEX:1, WR share exactly 2/3 -> demand 24 + 12 * 2/3 = 32, buffer 0 -> rank 32.
+    const result = calculateReplacementGeometry(
+      12,
+      { QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 1 },
+      { RB: 1 / 3, WR: 2 / 3, TE: 0 },
+      0,
+    );
+    expect(result.starterDemand.WR).toBe(32);
+    expect(result.replacementRank.WR).toBe(32);
+    expect(result.starterDemand.RB).toBe(28);
+    expect(result.replacementRank.RB).toBe(28);
+  });
+
+  test('keeps decimal caller weights exact at an integer demand boundary', () => {
+    // 10 teams, WR:2, FLEX:2, caller WR share 0.5 -> demand 30; buffer 0 -> rank 30, buffer 0.1 -> 33.
+    const weights = { RB: 0.35, WR: 0.5, TE: 0.15 };
+    const starters = { QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 2 };
+    expect(calculateReplacementGeometry(10, starters, weights, 0).replacementRank.WR).toBe(30);
+    expect(calculateReplacementGeometry(10, starters, weights, 0.1).replacementRank.WR).toBe(33);
+    expect(calculateReplacementGeometry(10, starters, weights, 0).replacementRank.RB).toBe(27);
+  });
 });
