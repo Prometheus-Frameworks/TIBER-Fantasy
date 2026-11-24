@@ -1,4 +1,6 @@
-import type { TrailingProductionArtifact } from './draftContextTrailingVor';
+import { readFile } from 'fs/promises';
+import { resolve } from 'path';
+import { TRAILING_PRODUCTION_CACHE_PATH, type TrailingProductionArtifact } from './draftContextTrailingVor';
 
 export const TRAILING_PRODUCTION_SOURCE_REFERENCE = {
   repository: 'Prometheus-Frameworks/TIBER-Data',
@@ -60,4 +62,22 @@ export function unavailableInsufficientPopulation(calculation: InsufficientPopul
     ...calculation,
     status: 'unavailable_insufficient_population' as const,
   };
+}
+
+// repoRoot must be the repository root (resolved from the module location by the caller), never process.cwd().
+export async function loadTrailingProduction(
+  repoRoot: string,
+): Promise<{ path: string; artifact: TrailingProductionArtifact } | null> {
+  const path = TRAILING_PRODUCTION_CACHE_PATH;
+  try {
+    const text = await readFile(resolve(repoRoot, path), 'utf8');
+    const artifact: unknown = JSON.parse(text);
+    if (!isExpectedTrailingProductionArtifact(artifact)) {
+      throw new Error('local trailing-production cache failed shape/authority validation');
+    }
+    return { path, artifact };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw error;
+  }
 }

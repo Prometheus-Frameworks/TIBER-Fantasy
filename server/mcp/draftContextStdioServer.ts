@@ -1,5 +1,4 @@
-import { readFile } from 'fs/promises';
-import { resolve } from 'path';
+import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -19,15 +18,16 @@ import {
   assessSnapshotFreshness,
   loadAdpSnapshot,
   STALE_AFTER_DAYS,
-  supportedSnapshotShapes,
 } from './draftContextAdpSnapshot';
 import {
-  isExpectedTrailingProductionArtifact,
+  loadTrailingProduction,
   selectAdpCandidates,
   unavailableInsufficientPopulation,
 } from './draftContextStdioLogic';
 
 const SERVER_NAME = 'tiber-draft-context';
+// server/mcp/<this file> -> repository root. Artifacts resolve from here, never from process.cwd().
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SERVER_VERSION = '0.2.0';
 const REPLACEMENT_GEOMETRY_REFERENCE = {
   repository: 'Prometheus-Frameworks/TIBER-Forecast',
@@ -40,21 +40,6 @@ const TRAILING_VOR_METHOD_REFERENCE = {
   method:
     'trailing-season fantasy points as the base metric, VOR against league-specific replacement, operator context layered on top',
 } as const;
-
-async function loadTrailingProduction(): Promise<{ path: string; artifact: TrailingProductionArtifact } | null> {
-  const path = TRAILING_PRODUCTION_CACHE_PATH;
-  try {
-    const text = await readFile(resolve(process.cwd(), path), 'utf8');
-    const artifact: unknown = JSON.parse(text);
-    if (!isExpectedTrailingProductionArtifact(artifact)) {
-      throw new Error('local trailing-production cache failed shape/authority validation');
-    }
-    return { path, artifact };
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
-    throw error;
-  }
-}
 
 // Input/artifact validation failures: structured JSON body, flagged as a tool error.
 function structuredError(payload: Record<string, unknown>) {
@@ -91,28 +76,11 @@ export function buildDraftContextMcpServer(): McpServer {
       },
     },
     async ({ format, teams, candidateNames, limit = 50 }) => {
-      const loaded = await loadAdpSnapshot(format, teams);
-      if (!loaded) {
-        const supported = supportedSnapshotShapes();
-        return {
-          content: [
-            {
-              type: 'text' as const,
-              text: JSON.stringify(
-                {
-                  status: 'unsupported_configuration',
-                  requested: { format, teams },
-                  supported,
-                  substitution_performed: false,
-                },
-                null,
-                2,
-              ),
-            },
-          ],
-          isError: false,
-        };
+      const loaded = await loadAdpSnapshot(format, teams, REPO_ROOT);
+      if (loaded.status === 'unsupported_configuration') {
+        return { content: [{ type: 'text' as const, text: JSON.stringify(loaded, null, 2) }], isError: false };
       }
+      if (loaded.status !== 'ok') return structuredError(loaded);
 
       const { path, snapshot } = loaded;
       const freshness = assessSnapshotFreshness(snapshot.source.fetched_at);
@@ -242,7 +210,7 @@ export function buildDraftContextMcpServer(): McpServer {
       let trailingProduction: Awaited<ReturnType<typeof loadTrailingProduction>> = null;
       let cacheError: string | null = null;
       try {
-        trailingProduction = await loadTrailingProduction();
+        trailingProduction = await loadTrailingProduction(REPO_ROOT);
       } catch (error) {
         cacheError = error instanceof Error ? error.message : String(error);
       }

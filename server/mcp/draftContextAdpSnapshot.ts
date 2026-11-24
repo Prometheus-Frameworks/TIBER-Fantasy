@@ -70,12 +70,83 @@ export function assessSnapshotFreshness(fetchedAt: unknown, nowMs: number = Date
   };
 }
 
-export async function loadAdpSnapshot(
-  format: string,
-  teams: number,
-): Promise<{ path: string; snapshot: AdpSnapshot } | null> {
+export type AdpSnapshotLoadResult =
+  | { status: 'ok'; path: string; snapshot: AdpSnapshot }
+  | {
+      status: 'unsupported_configuration';
+      requested: { format: string; teams: number };
+      supported: Array<{ format: string; teams: number }>;
+      substitution_performed: false;
+    }
+  | {
+      status: 'snapshot_unreadable' | 'snapshot_invalid_json' | 'snapshot_invalid_shape';
+      requested: { format: string; teams: number };
+      artifact_path: string;
+      reason: string;
+      substitution_performed: false;
+    }
+  | {
+      status: 'snapshot_params_mismatch';
+      requested: { format: string; teams: number };
+      artifact_path: string;
+      artifact_params: { format: unknown; teams: unknown };
+      substitution_performed: false;
+    };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function shapeProblem(value: unknown): string | null {
+  if (!isRecord(value)) return 'artifact root is not an object';
+  if (!isRecord(value.source)) return 'source is missing or not an object';
+  if (!isRecord(value.params)) return 'params is missing or not an object';
+  if (!Array.isArray(value.players)) return 'players is missing or not an array';
+  if (!value.players.every((player) => isRecord(player) && typeof player.name === 'string')) {
+    return 'players contains an entry without a string name';
+  }
+  return null;
+}
+
+// repoRoot must be the repository root (resolved from the module location by the caller),
+// never process.cwd(): the MCP client may launch the server from any directory.
+export async function loadAdpSnapshot(format: string, teams: number, repoRoot: string): Promise<AdpSnapshotLoadResult> {
+  const requested = { format, teams };
   const path = SNAPSHOTS[`${format}:${teams}`];
-  if (!path) return null;
-  const text = await readFile(resolve(process.cwd(), path), 'utf8');
-  return { path, snapshot: JSON.parse(text) as AdpSnapshot };
+  if (!path) {
+    return { status: 'unsupported_configuration', requested, supported: supportedSnapshotShapes(), substitution_performed: false };
+  }
+  const failure = (status: 'snapshot_unreadable' | 'snapshot_invalid_json' | 'snapshot_invalid_shape', reason: string) =>
+    ({ status, requested, artifact_path: path, reason, substitution_performed: false }) as const;
+
+  let text: string;
+  try {
+    text = await readFile(resolve(repoRoot, path), 'utf8');
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    return failure('snapshot_unreadable', code ? `read failed (${code})` : 'read failed');
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    return failure('snapshot_invalid_json', error instanceof Error ? error.message : 'JSON parse failed');
+  }
+
+  const problem = shapeProblem(parsed);
+  if (problem) return failure('snapshot_invalid_shape', problem);
+
+  const snapshot = parsed as AdpSnapshot;
+  if (snapshot.params.format !== format || snapshot.params.teams !== teams) {
+    return {
+      status: 'snapshot_params_mismatch',
+      requested,
+      artifact_path: path,
+      artifact_params: { format: snapshot.params.format, teams: snapshot.params.teams },
+      substitution_performed: false,
+    };
+  }
+
+  return { status: 'ok', path, snapshot };
 }
