@@ -7,6 +7,14 @@ Workflow: Creates PRs on GitHub, merged by Architect J after review
 
 ---
 
+### 2026-11-25 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Daily public-document preparation and private companion refresh were authorized; maintainer review/merge, publication, deployment and activation remain separate. No readiness change, review request, contributor message, producer run, model/provider change, contest entry or roster action was performed.
+- **Branch/scope:** Reused open draft PR #439 and branch `codex/tiber-now-daily-update-3`; the branch was zero commits behind `main` before writing. Scope remained `docs/TIBER_NOW.md` plus the two repository-required logs.
+- **Source verification:** Re-read all 14 repository metadata/default branches/READMEs, relevant open PRs, exact-head workflows, reviews and current research issues. All repositories remain on `main`, all companion links remain present, FORGE remains archived and no default-branch pin moved.
+- **Status reconciliation:** Added the off-main `/tiber review` implementation (#162), Neon pilot/study (#164/#163), prospective Burden/Chicago and Packers–Rams records (#167–#169), and the November 25 DFS record on #144. Preserved the distinction between contextual amendments and new game observations, and between source/review evidence and live activation.
+- **Private boundary:** Private Page notes and personal context were not copied into public files.
+- **Verification target:** Keep PR #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
 ### 2026-11-17 — Codex: source-backed TIBER Now refresh
 - **Authority:** Daily documentation preparation was authorized; maintainer review and merge remain separate.
 - **Summary:** Reused draft PR #437. Recorded Rookies #309's docs-only merge, bounded November 17 Research follow-ups and Research #144's reported-price Week 11 v1 while preserving review, activation and availability limits.
