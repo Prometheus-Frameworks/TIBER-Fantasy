@@ -158,3 +158,88 @@ describe('evidence floor wording', () => {
     expect(screen.getByText(/Nothing on this sheet has been observed running/)).toBeTruthy();
   });
 });
+
+describe('evidence floor keyboard navigation (radio group)', () => {
+  const radios = () => within(screen.getByRole('radiogroup', { name: 'Evidence floor' })).getAllByRole('radio') as HTMLElement[];
+  const titles = ['Design intent', 'As-built: source', 'Replayed', 'Runtime observed'];
+  const checkedTitle = () => radios().find((r) => r.getAttribute('aria-checked') === 'true')?.querySelector('.alab-floor-title')?.textContent;
+  const focusedTitle = () => (document.activeElement as HTMLElement | null)?.querySelector('.alab-floor-title')?.textContent;
+  const press = (key: string) => fireEvent.keyDown(document.activeElement as Element, { key });
+
+  test('only the checked radio is in the tab order (roving tabindex)', () => {
+    mount();
+    expect(radios().map((r) => r.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1']);
+    fireEvent.click(screen.getByRole('radio', { name: /Replayed/ }));
+    expect(radios().map((r) => r.getAttribute('tabindex'))).toEqual(['-1', '-1', '0', '-1']);
+  });
+
+  test('exactly one radio is checked, and aria-checked tracks the selection', () => {
+    mount();
+    const states = () => radios().map((r) => r.getAttribute('aria-checked'));
+    expect(states()).toEqual(['true', 'false', 'false', 'false']);
+    fireEvent.click(screen.getByRole('radio', { name: /Runtime observed/ }));
+    expect(states()).toEqual(['false', 'false', 'false', 'true']);
+  });
+
+  test('ArrowRight / ArrowDown move focus and selection forward, wrapping at the end', () => {
+    mount();
+    radios()[0].focus();
+    press('ArrowRight');
+    expect(focusedTitle()).toBe(titles[1]);
+    expect(checkedTitle()).toBe(titles[1]);
+    press('ArrowDown');
+    press('ArrowDown');
+    expect(checkedTitle()).toBe(titles[3]);
+    press('ArrowRight');
+    expect(focusedTitle()).toBe(titles[0]);
+    expect(checkedTitle()).toBe(titles[0]);
+  });
+
+  test('ArrowLeft / ArrowUp move backward, wrapping at the start', () => {
+    mount();
+    radios()[0].focus();
+    press('ArrowLeft');
+    expect(focusedTitle()).toBe(titles[3]);
+    expect(checkedTitle()).toBe(titles[3]);
+    press('ArrowUp');
+    expect(focusedTitle()).toBe(titles[2]);
+    expect(checkedTitle()).toBe(titles[2]);
+  });
+
+  test('Home and End jump to the first and last floor', () => {
+    mount();
+    radios()[1].focus();
+    press('End');
+    expect(focusedTitle()).toBe(titles[3]);
+    expect(checkedTitle()).toBe(titles[3]);
+    press('Home');
+    expect(focusedTitle()).toBe(titles[0]);
+    expect(checkedTitle()).toBe(titles[0]);
+  });
+
+  test('arrow selection updates the floor status exactly as a click does', () => {
+    mount();
+    radios()[0].focus();
+    press('End');
+    expect(screen.getByText(/0 of 21/)).toBeTruthy();
+    expect(screen.getByText(/Nothing on this sheet has been observed running/)).toBeTruthy();
+  });
+
+  test('other keys are left alone and do not pan the model', () => {
+    const { world } = mount();
+    radios()[0].focus();
+    press('a');
+    press('Tab');
+    expect(checkedTitle()).toBe(titles[0]);
+    expect(world()).toBe(HOME);
+  });
+
+  test('arrow keys on the floors do not reach the canvas or change the inspector', () => {
+    const { world } = mount();
+    radios()[0].focus();
+    press('ArrowRight');
+    press('ArrowDown');
+    expect(world()).toBe(HOME);
+    expect(heading()).toBe('What this model can and cannot tell you');
+  });
+});
