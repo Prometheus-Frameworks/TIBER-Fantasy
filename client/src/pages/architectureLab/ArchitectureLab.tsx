@@ -120,6 +120,28 @@ export default function ArchitectureLab() {
   /** Last position per pointer, plus where that pointer went down. */
   const pointers = useRef(new Map<number, { x: number; y: number; originX: number; originY: number }>());
   const dragMoved = useRef(false);
+  const floorButtons = useRef<(HTMLButtonElement | null)[]>([]);
+
+  /**
+   * Standard radio-group keyboard model: the group is one Tab stop (roving
+   * tabindex on the checked radio); Arrow keys move and select with wrap-around,
+   * Home/End jump to the ends. Space/Enter on a focused radio stay native clicks.
+   */
+  const onFloorKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const last = FLOORS.length - 1;
+    let next: number;
+    switch (event.key) {
+      case 'ArrowRight': case 'ArrowDown': next = index === last ? 0 : index + 1; break;
+      case 'ArrowLeft': case 'ArrowUp': next = index === 0 ? last : index - 1; break;
+      case 'Home': next = 0; break;
+      case 'End': next = last; break;
+      default: return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    setFloor(FLOORS[next].floor);
+    floorButtons.current[next]?.focus();
+  };
 
   useEffect(() => {
     document.title = 'Architecture Lab (prototype) - Tiber Fantasy';
@@ -319,11 +341,14 @@ export default function ArchitectureLab() {
               return (
                 <button
                   key={entry.floor}
+                  ref={(el) => { floorButtons.current[index] = el; }}
                   type="button"
                   role="radio"
                   aria-checked={checked}
+                  tabIndex={checked ? 0 : -1}
                   className={`alab-floor alab-floor--${entry.floor}${checked ? ' is-active' : ''}`}
                   onClick={() => setFloor(entry.floor)}
+                  onKeyDown={(event) => onFloorKeyDown(event, index)}
                   title={entry.blurb}
                 >
                   <span className="alab-floor-level">{index + 1}</span>
