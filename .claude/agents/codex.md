@@ -7,6 +7,14 @@ Workflow: Creates PRs on GitHub, merged by Architect J after review
 
 ---
 
+### 2026-11-28 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Daily public-document preparation and private companion refresh were authorized; maintainer review/merge, publication, deployment and activation remain separate. No readiness change, review request, contributor message, producer run, provider/model change, contest entry or roster action was performed.
+- **Branch/scope:** Reused open draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` advanced through #443; its unrelated one-file source change was preserved in a guarded merge before this documentation update. Scope remained `docs/TIBER_NOW.md` plus the two repository-required logs.
+- **Source verification:** Re-read all 14 repository metadata/default branches/READMEs, current PRs, exact-head workflows/reviews and retained research records. Fantasy alone advanced on `main`; every companion link remains present and FORGE remains archived.
+- **Status reconciliation:** Recorded merged #443 without claiming deployment; open reviewed Week 12 preview package #188 and its successful intake receipt; the November 27 Cameron/Hunter game observation versus November 28 pregame context; Research #144's November 28 unfrozen hold; and advisory rookie-contract mismatch #314 without treating it as implementation or live impact.
+- **Private boundary:** Private Page notes and personal context were not copied into public files.
+- **Verification target:** Keep PR #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
 ### 2026-11-27 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Daily public-document preparation and private companion refresh were authorized; maintainer review/merge, publication, deployment and activation remain separate. No readiness change, review request, contributor message, producer run, provider/model change, contest entry or roster action was performed.
 - **Branch/scope:** Reused open draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` had advanced through #442; the unrelated code change was preserved in a guarded merge before this documentation update. Scope remained `docs/TIBER_NOW.md` plus the two repository-required logs.
