@@ -33,13 +33,14 @@ function pickNumber(record: Record<string, unknown>, keys: readonly string[]): n
   return null;
 }
 
-function normalizeRow(row: unknown): Record<string, unknown> {
+function normalizeRow(row: unknown): RookieArtifact['players'][number] {
   const record = toRecord(row);
+  const context = toRecord(record.context);
   return {
     ...record,
     name: pickString(record, ['name', 'player_name', 'playerName']) ?? '',
     pos: pickString(record, ['pos', 'position']) ?? '',
-    school: pickString(record, ['school', 'college']),
+    school: 'school' in context ? pickString(context, ['school']) : pickString(record, ['school', 'college']),
     tiber_rookie_alpha: pickNumber(record, [
       'tiber_rookie_alpha',
       'rookie_alpha',
@@ -120,7 +121,7 @@ function normalizeRow(row: unknown): Record<string, unknown> {
       'composite.tier',
     ]),
     player_id: pickString(record, ['player_id', 'playerId', 'gsis_id']),
-    rookie_rank: pickNumber(record, [
+    rookie_rank: 'rookie_alpha_rank' in record ? pickNumber(record, ['rookie_alpha_rank']) : pickNumber(record, [
       'rookie_rank',
       'rookieRank',
       'rank',
@@ -153,10 +154,13 @@ function normalizeArtifact(payload: unknown): RookieArtifact {
     meta: {
       ...meta,
       season,
-      model_name: pickString(meta, ['model_name', 'model']) ?? pickString(root, ['model_name', 'model']) ?? 'TIBER-Rookies promoted board',
-      model_version: pickString(meta, ['model_version', 'version']),
+      model_name: pickString(root, ['model.name'])
+        ?? pickString(meta, ['model_name', 'model'])
+        ?? pickString(root, ['model_name', 'model'])
+        ?? 'TIBER-Rookies promoted board',
+      model_version: pickString(root, ['model.model_version']) ?? pickString(meta, ['model_version', 'version']),
       promoted_at: pickString(meta, ['promoted_at']),
-      generated_at: pickString(meta, ['generated_at', 'scraped_at']),
+      generated_at: pickString(meta, ['generated_at', 'scraped_at']) ?? pickString(root, ['generated_at']),
     },
     players: rows.map((row) => normalizeRow(row)),
   };
@@ -169,7 +173,7 @@ function normalizeArtifact(payload: unknown): RookieArtifact {
     throw new RookieIntegrationError('invalid_payload', 'Promoted rookie artifact contract is invalid (season/meta/rows/name/position required).', 502);
   }
 
-  return normalized as RookieArtifact;
+  return normalized;
 }
 
 function round(value: number | null, decimals = 2): number | null {
@@ -179,6 +183,12 @@ function round(value: number | null, decimals = 2): number | null {
 }
 
 function mapRow(row: RookieArtifact['players'][number]): TiberRookieRow {
+  const scores = toRecord(row.scores);
+  function score(key: string, legacyValue: number | null | undefined, legacyDecimals: number): number | null {
+    // A promoted value owns its precision and can explicitly be null.
+    return key in scores ? pickNumber(scores, [key]) : round(legacyValue ?? null, legacyDecimals);
+  }
+
   return {
     rank: 0,
     player_id: row.player_id ?? null,
@@ -187,18 +197,18 @@ function mapRow(row: RookieArtifact['players'][number]): TiberRookieRow {
     school: row.school ?? null,
     proj_round: row.proj_round ?? null,
     rookie_rank: row.rookie_rank ?? null,
-    rookie_alpha: round(row.tiber_rookie_alpha ?? null, 0),
+    rookie_alpha: score('rookie_alpha_0_100', row.tiber_rookie_alpha, 0),
     rookie_tier: row.rookie_tier ?? null,
     tiber_ras_v1: round(row.tiber_ras ?? null, 2),
     tiber_ras_v2: round(row.tiber_ras_v2 ?? null, 2),
-    production_score: round(row.production_score ?? null, 1),
+    production_score: score('production_0_100', row.production_score, 1),
     dominator_rating: round(row.dominator_rating ?? null, 1),
     college_target_share: round(row.college_target_share ?? null, 1),
     college_ypc: round(row.college_ypc ?? null, 2),
-    draft_capital_score: round(row.draft_capital_score ?? null, 0),
-    athleticism_score: round(row.athleticism_score ?? null, 0),
-    talent_score: round(row.talent_score ?? null, 0),
-    consensus_delta: round(row.consensus_delta ?? null, 1),
+    draft_capital_score: score('draft_capital_proxy_0_100', row.draft_capital_score, 0),
+    athleticism_score: score('athletic_score_0_100', row.athleticism_score, 0),
+    talent_score: score('talent_score_0_100', row.talent_score, 0),
+    consensus_delta: score('consensus_delta_positional', row.consensus_delta, 1),
     height_inches: row.ht ?? null,
     weight_lbs: row.wt ?? null,
     forty_yard_dash: round(row.forty ?? null, 2),

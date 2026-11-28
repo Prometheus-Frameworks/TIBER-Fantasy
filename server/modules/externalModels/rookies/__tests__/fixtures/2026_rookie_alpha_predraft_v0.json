@@ -1,0 +1,117 @@
+{
+  "model": {
+    "name": "tiber-rookie-alpha",
+    "model_version": "rookie-alpha-predraft-v0.5.0"
+  },
+  "generated_at": "2026-06-14T13:05:39+00:00",
+  "season": 2026,
+  "players": [
+    {
+      "player_id": "rb-jeremiyah-love",
+      "player_name": "Jeremiyah Love",
+      "position": "RB",
+      "scores": {
+        "ras_0_100": null,
+        "athletic_score_0_100": 50.0,
+        "production_0_100": 90.0,
+        "draft_capital_proxy_0_100": 95.0,
+        "talent_score_0_100": 72.5,
+        "rookie_alpha_0_100": 77.0,
+        "consensus_delta_positional_raw": -2.0,
+        "consensus_delta_positional": -2.0,
+        "evidence_tier": "consensus_aligned",
+        "market_investment_delta_legacy": -18.0
+      },
+      "context": {
+        "school": "Notre Dame"
+      },
+      "rookie_alpha_rank": 1,
+      "talent_rank": 1
+    },
+    {
+      "player_id": "wr-jordyn-tyson",
+      "player_name": "Jordyn Tyson",
+      "position": "WR",
+      "scores": {
+        "ras_0_100": null,
+        "athletic_score_0_100": 50.0,
+        "production_0_100": 69.44,
+        "draft_capital_proxy_0_100": 95.0,
+        "talent_score_0_100": 60.935,
+        "rookie_alpha_0_100": 67.748,
+        "consensus_delta_positional_raw": -3.3,
+        "consensus_delta_positional": -3.3,
+        "evidence_tier": "consensus_aligned",
+        "market_investment_delta_legacy": -27.3
+      },
+      "context": {
+        "school": "Arizona State"
+      },
+      "rookie_alpha_rank": 4,
+      "talent_rank": 8
+    },
+    {
+      "player_id": "wr-denzel-boston",
+      "player_name": "Denzel Boston",
+      "position": "WR",
+      "scores": {
+        "ras_0_100": 56.4196,
+        "athletic_score_0_100": 56.4196,
+        "production_0_100": 68.62,
+        "draft_capital_proxy_0_100": 85.0,
+        "talent_score_0_100": 63.2823,
+        "rookie_alpha_0_100": 67.6259,
+        "consensus_delta_positional_raw": 0.6,
+        "consensus_delta_positional": 0.6,
+        "evidence_tier": "consensus_aligned",
+        "market_investment_delta_legacy": -17.4
+      },
+      "context": {
+        "school": "Washington"
+      },
+      "rookie_alpha_rank": 5,
+      "talent_rank": 6
+    },
+    {
+      "player_id": "qb-fernando-mendoza",
+      "player_name": "Fernando Mendoza",
+      "position": "QB",
+      "scores": {
+        "ras_0_100": null,
+        "athletic_score_0_100": 65.168,
+        "production_0_100": 55.94,
+        "draft_capital_proxy_0_100": 95.0,
+        "talent_score_0_100": 59.9773,
+        "rookie_alpha_0_100": 66.9818,
+        "consensus_delta_positional_raw": -15.0,
+        "consensus_delta_positional": -10.0,
+        "evidence_tier": "insufficient_evidence",
+        "market_investment_delta_legacy": -28.0
+      },
+      "context": {
+        "school": "Indiana"
+      },
+      "rookie_alpha_rank": 6,
+      "talent_rank": 10
+    },
+    {
+      "player_id": "rb-kaelon-black",
+      "player_name": "Kaelon Black",
+      "position": "RB",
+      "scores": {
+        "ras_0_100": null,
+        "athletic_score_0_100": 50.0,
+        "production_0_100": 55.1,
+        "draft_capital_proxy_0_100": 45.0,
+        "talent_score_0_100": 52.8688,
+        "rookie_alpha_0_100": 47.5757,
+        "consensus_delta_positional_raw": null,
+        "consensus_delta_positional": null,
+        "evidence_tier": "insufficient_evidence",
+        "market_investment_delta_legacy": 2.6
+      },
+      "rookie_alpha_rank": 31,
+      "talent_rank": 19
+    }
+  ]
+}

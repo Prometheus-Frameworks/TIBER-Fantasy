@@ -4,20 +4,22 @@
 
 Wire the validated promoted rookie artifact from **TIBER-Rookies** into the TIBER-Fantasy product surface without runtime coupling to TIBER-Rookies routes.
 
-## Artifact contract (consumer-side assumptions)
+## Promoted artifact contract
 
-TIBER-Fantasy expects a JSON artifact with:
+The producer supplies root-level `season`, `model.name`, `model.model_version`, `generated_at`, and a non-empty `players` array. Each row carries `player_name` and `position`. Fantasy continues to accept the earlier `meta` envelope and row aliases. [Producer contract](https://github.com/Prometheus-Frameworks/TIBER-Rookies/blob/f82f28f7eae91ab6f19b381010fddbbe25c1924c/docs/export-contract.md)
 
-- `meta.season` (required)
-- `{season}_rookie_alpha_predraft_v0.json` containing `players[]` (required, non-empty)
-- each row has at minimum a player name + position (e.g. `name`/`player_name`, `pos`/`position`)
+| Producer field | Fantasy board field |
+|---|---|
+| `rookie_alpha_rank` | `rookie_rank` (overall model rank) |
+| `scores.rookie_alpha_0_100` | `rookie_alpha` |
+| `scores.athletic_score_0_100` | `athleticism_score` (resolved athletic input) |
+| `scores.production_0_100` | `production_score` |
+| `scores.draft_capital_proxy_0_100` | `draft_capital_score` (market investment proxy) |
+| `scores.talent_score_0_100` | `talent_score` |
+| `scores.consensus_delta_positional` | `consensus_delta` (evidence-capped display value) |
+| `context.school` | `school` |
 
-Optional promoted fields are consumed when present:
-
-- `profile_summary`
-- `identity_note`
-- `board_summary`
-- `player_id`, `rookie_rank`, `rookie_tier`, `tiber_rookie_alpha`, `tiber_ras_v2`, etc.
+The board's `rank` numbers the current view after filtering and sorting. Fantasy derives a tier from Alpha when a producer tier is absent. With both values missing, the tier stays unavailable. The producer's evidence tier describes its evidence, and the producer's `ras_0_100` and Fantasy's RAS v1/v2 have separate definitions.
 
 ## Configuration
 
@@ -28,7 +30,7 @@ ROOKIE_ALPHA_PROMOTED_DIR=../TIBER-Rookies/exports/promoted/rookie-alpha
 ROOKIE_PROMOTED_MODEL_ENABLED=1
 ```
 
-If omitted, TIBER-Fantasy defaults to `../TIBER-Rookies/exports/promoted/rookie-alpha` and resolves `{season}_rookie_alpha_predraft_v0.json`. `ROOKIE_PROMOTED_ARTIFACT_PATH` remains supported as an explicit single-file compatibility override.
+If omitted, TIBER-Fantasy defaults to `../TIBER-Rookies/exports/promoted/rookie-alpha` and resolves `{season}_rookie_alpha_predraft_v0.json`. A deployment reads every requested season available in its configured directory. Stage only artifacts cleared for that deployment. For a 2026-only handoff, use a directory containing only the approved 2026 file or set `ROOKIE_PROMOTED_ARTIFACT_PATH` to that file with `ROOKIE_ALPHA_PROMOTED_DIR` unset. The current uncorrected 2023 artifact has an outstanding publication hold. [2023 integrity record](https://github.com/Prometheus-Frameworks/TIBER-Rookies/issues/285)
 
 ## Promoted lane boundary
 
@@ -83,11 +85,11 @@ Healthy expectations:
 - `season` is `2026`
 - `promoted_artifact_backed` is `true`
 - `count` is non-zero
-- sample row includes promoted fields when available (`rookie_alpha`, `rookie_tier`, `rookie_rank`, summaries/context)
+- compare the first row's ID, `rookie_rank`, and `rookie_alpha` against the same promoted file. In the June 14, 2026 export the board contains 48 players and Jeremiyah Love leads with rank 1 and Alpha 77.
 
 ### 3) Verify API failure states are operator-readable
 
-Temporarily point `ROOKIE_PROMOTED_ARTIFACT_PATH` to a missing file and restart server, then:
+In a local test, unset `ROOKIE_ALPHA_PROMOTED_DIR`, point `ROOKIE_PROMOTED_ARTIFACT_PATH` to a missing file and restart the server, then:
 
 ```bash
 curl -sS http://localhost:3000/api/rookies/2026 | jq
