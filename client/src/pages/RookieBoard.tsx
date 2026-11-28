@@ -7,7 +7,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 
 type Position = 'ALL' | 'QB' | 'RB' | 'WR' | 'TE';
-type SortField = 'rookie_alpha' | 'tiber_ras_v2' | 'tiber_ras_v1' | 'proj_round' | 'production_score' | 'dominator_rating';
+type SortField = 'rookie_alpha' | 'athleticism_score' | 'tiber_ras_v2' | 'tiber_ras_v1' | 'proj_round' | 'production_score' | 'dominator_rating';
 type ViewMode = 'alpha' | 'athleticism' | 'production';
 
 interface RookiePlayer {
@@ -90,6 +90,8 @@ function heightFt(inches: number | null | undefined): string {
   return `${Math.floor(n / 12)}'${Math.round(n % 12)}"`;
 }
 
+const formatScore = new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format;
+
 // ─── Grade systems ────────────────────────────────────────────────────────────
 function rasGrade(score: number | string | null): { label: string; color: string } {
   const n = toNum(score);
@@ -110,10 +112,20 @@ const TIER_META: Record<string, { color: string; bg: string; border: string }> =
   T5: { color: 'text-slate-400', bg: 'bg-slate-800/40', border: 'border-slate-600/50' },
 };
 
+function RookieTier({ tier }: { tier: string | null }) {
+  if (tier == null) return <span className="text-xs text-slate-500" aria-label="Tier unavailable">—</span>;
+  const style = TIER_META[tier] ?? TIER_META.T5;
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold border ${style.bg} ${style.color} ${style.border}`}>
+      {tier}
+    </span>
+  );
+}
+
 // ─── Visual bars ──────────────────────────────────────────────────────────────
 function rasBar(score: number | string | null, narrow = false) {
   const n = toNum(score);
-  if (n === null) return null;
+  if (n === null) return <span className="text-slate-600 text-xs">—</span>;
   const pctVal = Math.round((n / 10) * 100);
   const color =
     n >= 9.0 ? 'bg-emerald-500' : n >= 8.0 ? 'bg-teal-500' :
@@ -142,32 +154,30 @@ function scoreBar(score: number | string | null, maxVal = 100, narrow = false) {
       <div className={`${narrow ? 'w-10' : 'w-14'} h-1.5 bg-slate-700 rounded-full overflow-hidden`}>
         <div className={`h-full rounded-full ${color}`} style={{ width: `${pctVal}%` }} />
       </div>
-      <span className="text-xs text-slate-300 tabular-nums font-mono">{n.toFixed(0)}</span>
+      <span className="text-xs text-slate-300 tabular-nums font-mono">{formatScore(n)}</span>
     </div>
   );
 }
 
 function pillarBar(val: number | null, label: string, color: string) {
-  if (val === null) return null;
+  if (val === null) return <span className="text-slate-600 text-xs">—</span>;
   return (
     <div className="flex items-center gap-1">
       <span className="text-slate-600 text-xs w-9">{label}</span>
       <div className="w-10 h-1 bg-slate-700 rounded-full overflow-hidden">
         <div className={`h-full rounded-full ${color}`} style={{ width: `${Math.min(val, 100)}%` }} />
       </div>
-      <span className="text-xs tabular-nums text-slate-400 font-mono w-6">{val}</span>
+      <span className="text-xs tabular-nums text-slate-400 font-mono">{formatScore(val)}</span>
     </div>
   );
 }
 
 // ─── Player Drawer ────────────────────────────────────────────────────────────
 function PlayerDrawer({ player, onClose }: { player: RookiePlayer; onClose: () => void }) {
-  const tier = player.rookie_tier ?? 'T5';
-  const tierMeta = TIER_META[tier] ?? TIER_META.T5;
   const rasGr = rasGrade(player.tiber_ras_v2);
 
   const alpha = toNum(player.rookie_alpha);
-  const ras = toNum(player.athleticism_score);
+  const athleticism = toNum(player.athleticism_score);
   const prod = toNum(player.production_score);
   const dc = toNum(player.draft_capital_score);
 
@@ -187,9 +197,7 @@ function PlayerDrawer({ player, onClose }: { player: RookiePlayer; onClose: () =
               <h2 className="text-xl font-bold text-white" style={{ fontFamily: 'Instrument Sans, sans-serif' }}>
                 {player.player_name}
               </h2>
-              <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold border ${tierMeta.bg} ${tierMeta.color} ${tierMeta.border}`}>
-                {tier}
-              </span>
+              <RookieTier tier={player.rookie_tier} />
             </div>
             <div className="flex items-center gap-2 text-sm text-slate-400">
               <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold border ${
@@ -224,9 +232,7 @@ function PlayerDrawer({ player, onClose }: { player: RookiePlayer; onClose: () =
                 <Star className="h-4 w-4 text-[#e2640d]" />
                 <span className="text-sm font-semibold text-slate-300">Rookie Alpha</span>
               </div>
-              {alpha !== null && (
-                <span className="text-2xl font-bold font-mono text-white">{alpha}</span>
-              )}
+              <span className="text-2xl font-bold font-mono text-white">{alpha !== null ? formatScore(alpha) : '—'}</span>
             </div>
             {/* Full-width alpha bar */}
             {alpha !== null && (
@@ -244,17 +250,17 @@ function PlayerDrawer({ player, onClose }: { player: RookiePlayer; onClose: () =
             <div className="grid grid-cols-3 gap-2">
               <div className="bg-slate-800/50 rounded p-2.5 text-center">
                 <div className="text-xs text-slate-500 mb-1">Athleticism</div>
-                <div className="text-lg font-mono font-bold text-violet-400">{ras ?? '—'}</div>
+                <div className="text-lg font-mono font-bold text-violet-400">{athleticism !== null ? formatScore(athleticism) : '—'}</div>
                 <div className="text-xs text-slate-600">35% weight</div>
               </div>
               <div className="bg-slate-800/50 rounded p-2.5 text-center">
                 <div className="text-xs text-slate-500 mb-1">Production</div>
-                <div className="text-lg font-mono font-bold text-teal-400">{prod !== null ? prod.toFixed(0) : '—'}</div>
+                <div className="text-lg font-mono font-bold text-teal-400">{prod !== null ? formatScore(prod) : '—'}</div>
                 <div className="text-xs text-slate-600">45% weight</div>
               </div>
               <div className="bg-slate-800/50 rounded p-2.5 text-center">
                 <div className="text-xs text-slate-500 mb-1">Draft Capital</div>
-                <div className="text-lg font-mono font-bold text-amber-400">{dc ?? '—'}</div>
+                <div className="text-lg font-mono font-bold text-amber-400">{dc !== null ? formatScore(dc) : '—'}</div>
                 <div className="text-xs text-slate-600">20% weight</div>
               </div>
             </div>
@@ -325,7 +331,7 @@ function PlayerDrawer({ player, onClose }: { player: RookiePlayer; onClose: () =
           <div>
             <div className="flex items-center gap-2 mb-3">
               <Activity className="h-4 w-4 text-teal-400" />
-              <span className="text-sm font-semibold text-slate-300">College Production (2024)</span>
+              <span className="text-sm font-semibold text-slate-300">College Production</span>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="bg-slate-800/30 rounded p-2.5">
@@ -358,13 +364,6 @@ function PlayerDrawer({ player, onClose }: { player: RookiePlayer; onClose: () =
               )}
             </div>
           </div>
-
-          {/* Draft note */}
-          <div className="bg-slate-800/20 rounded-lg p-3 text-xs text-slate-500 border border-slate-800">
-            <span className="text-slate-400 font-semibold">Draft Capital:</span>
-            {' '}Proxy based on projected round (R{player.proj_round ?? '?'} → {dc ?? '50'} pts).
-            Age pillar and actual pick will be added post-draft to finalize the Alpha score.
-          </div>
         </div>
       </div>
     </>
@@ -380,7 +379,7 @@ const POS_COLORS: Record<string, string> = {
   TE: 'bg-emerald-900/50 text-emerald-300 border-emerald-700/50',
 };
 const VIEW_SORT_DEFAULT: Record<ViewMode, SortField> = {
-  alpha: 'rookie_alpha', athleticism: 'tiber_ras_v2', production: 'production_score',
+  alpha: 'rookie_alpha', athleticism: 'athleticism_score', production: 'production_score',
 };
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -409,24 +408,26 @@ export default function RookieBoard() {
   });
 
   const players = data?.players ?? [];
+  const columnCount = view === 'athleticism' ? 13 : 11;
 
   function switchView(v: ViewMode) {
     setView(v);
-    setSortBy(VIEW_SORT_DEFAULT[v]);
+    const useLegacyRas = v === 'athleticism'
+      && !players.some((player) => player.athleticism_score != null)
+      && players.some((player) => player.tiber_ras_v2 != null);
+    setSortBy(useLegacyRas ? 'tiber_ras_v2' : VIEW_SORT_DEFAULT[v]);
   }
 
   function exportCSV() {
     if (!players.length) return;
 
-    // Draft Capital Score mapping: R1=100, R2=78, R3=56, R4=34, R5=18, R6=10
-    // When Proj Round is unknown, Draft Capital Score defaults to 50 (position median).
     const modelLine = data?.model
       ? `# Source: ${data.model.name}${data.model.version ? ` (${data.model.version})` : ''} — promoted TIBER-Rookies artifact`
       : '# Source: Promoted TIBER-Rookies artifact';
     const meta = [
       ['# TIBER 2026 Rookie Board Export'],
       [modelLine],
-      ['# Draft Capital Score: R1=100 R2=78 R3=56 R4=34 R5=18 R6=10; null proj round → 50 (position median)'],
+      ['# Rank is the row position in this view. Model Rank is the Rookie Alpha model rank when available.'],
       ['# Null policy: School/Proj Round → "Unknown"; numeric fields → blank = not yet available'],
       [],
     ];
@@ -435,14 +436,14 @@ export default function RookieBoard() {
       'Rank', 'Player', 'Position', 'School', 'Proj Round',
       'Rookie Alpha', 'Tier',
       'RAS v2', 'RAS v1', 'Athleticism Score', 'Production Score',
-      'Draft Capital Score (R1=100,R2=78,R3=56,R4=34,R5=18,null=50)',
+      'Draft Capital Score',
       'Dominator Rating (%)', 'Target Share (%)', 'YPC (RB)',
       'Height (in)', 'Weight (lbs)', '40yd', '10yd Split',
-      'Vertical (in)', 'Broad (in)', '3-Cone', 'Shuttle',
+      'Vertical (in)', 'Broad (in)', '3-Cone', 'Shuttle', 'Model Rank',
     ];
 
-    const rows = players.map((p, i) => [
-      i + 1,
+    const rows = players.map((p) => [
+      p.rank,
       p.player_name,
       p.position,
       p.school ?? 'Unknown',
@@ -465,6 +466,7 @@ export default function RookieBoard() {
       p.broad_jump ?? '',
       p.three_cone ?? '',
       p.short_shuttle ?? '',
+      p.rookie_rank ?? '',
     ]);
 
     const escapeCell = (v: unknown) => {
@@ -525,9 +527,11 @@ export default function RookieBoard() {
             {players.length} prospects · Click any row to see full profile
           </p>
           <div className="flex flex-wrap gap-2 mt-2 text-xs">
-            <span className="px-2 py-1 rounded border border-emerald-800/60 bg-emerald-950/30 text-emerald-300">
-              Promoted artifact-backed
-            </span>
+            {!isError && data?.promoted_artifact_backed && (
+              <span className="px-2 py-1 rounded border border-emerald-800/60 bg-emerald-950/30 text-emerald-300">
+                Promoted artifact-backed
+              </span>
+            )}
             {data?.model && (
               <span className="px-2 py-1 rounded border border-slate-700 bg-slate-900/70 text-slate-300">
                 {data.model.name}{data.model.version ? ` (${data.model.version})` : ''}
@@ -543,7 +547,7 @@ export default function RookieBoard() {
             <TrendingUp className="h-3.5 w-3.5" />
             <span>Pre-draft composite</span>
           </div>
-          <div className="text-slate-600 mt-0.5">Alpha = RAS 35% · Prod 45% · DC 20%</div>
+          <div className="text-slate-600 mt-0.5">Base weights · Athleticism 35% · Production 45% · Draft capital 20%</div>
         </div>
       </div>
       {data?.model && (
@@ -598,8 +602,8 @@ export default function RookieBoard() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-800 bg-slate-900/60">
-                <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide w-10">#</th>
-                <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide w-14">M#</th>
+                <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide w-10" title="Rank in this view">#</th>
+                <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide w-14" title="Rookie Alpha model rank">M#</th>
                 <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide">Player</th>
                 <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide">Pos</th>
                 <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide hidden md:table-cell">School</th>
@@ -609,7 +613,7 @@ export default function RookieBoard() {
 
                 {view === 'alpha' && <>
                   <th className="px-4 py-3 text-left hidden lg:table-cell">
-                    <span className="text-xs text-slate-500 font-semibold uppercase tracking-wide">RAS</span>
+                    <span className="text-xs text-slate-500 font-semibold uppercase tracking-wide">Athleticism</span>
                   </th>
                   <th className="px-4 py-3 text-left hidden lg:table-cell">
                     <span className="text-xs text-slate-500 font-semibold uppercase tracking-wide">Prod</span>
@@ -624,12 +628,13 @@ export default function RookieBoard() {
                 </>}
 
                 {view === 'athleticism' && <>
+                  <th className="px-4 py-3 text-left"><SortHeader field="athleticism_score" label="Athleticism score" /></th>
                   <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide hidden lg:table-cell">40yd</th>
                   <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide hidden lg:table-cell">Vert</th>
                   <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide hidden lg:table-cell">Broad</th>
                   <th className="px-4 py-3 text-left"><SortHeader field="tiber_ras_v1" label="RAS v1" /></th>
                   <th className="px-4 py-3 text-left"><SortHeader field="tiber_ras_v2" label="RAS v2" /></th>
-                  <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide hidden md:table-cell">Grade</th>
+                  <th className="px-4 py-3 text-left text-xs text-slate-500 font-semibold uppercase tracking-wide hidden md:table-cell">RAS v2 grade</th>
                 </>}
 
                 {view === 'production' && <>
@@ -649,7 +654,7 @@ export default function RookieBoard() {
               {isLoading ? (
                 Array.from({ length: 15 }).map((_, i) => (
                   <tr key={i} className="border-b border-slate-800/50">
-                    {Array.from({ length: 10 }).map((_, j) => (
+                    {Array.from({ length: columnCount }).map((_, j) => (
                       <td key={j} className="px-4 py-3">
                         <div className="h-3 bg-slate-800 rounded animate-pulse w-16" />
                       </td>
@@ -658,7 +663,7 @@ export default function RookieBoard() {
                 ))
               ) : isError ? (
                 <tr>
-                  <td colSpan={11} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={columnCount} className="px-4 py-12 text-center text-slate-500">
                     <Users className="h-8 w-8 mx-auto mb-2 opacity-40" />
                     <p className="text-sm text-slate-400 mb-1">Rookie data is currently unavailable.</p>
                     <p className="text-xs text-slate-600">{error instanceof Error ? error.message : 'Artifact missing or invalid.'}</p>
@@ -672,15 +677,13 @@ export default function RookieBoard() {
                 </tr>
               ) : players.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={columnCount} className="px-4 py-12 text-center text-slate-500">
                     <Users className="h-8 w-8 mx-auto mb-2 opacity-40" />
                     No prospects found
                   </td>
                 </tr>
               ) : players.map((p, i) => {
                 const grade = rasGrade(p.tiber_ras_v2);
-                const tier = p.rookie_tier ?? 'T5';
-                const tierMeta = TIER_META[tier] ?? TIER_META.T5;
                 return (
                   <tr key={p.player_name}
                     onClick={() => setSelected(p)}
@@ -712,7 +715,7 @@ export default function RookieBoard() {
 
                     {view === 'alpha' && <>
                       <td className="px-4 py-2 hidden lg:table-cell">
-                        {pillarBar(toNum(p.athleticism_score), 'RAS', 'bg-violet-500')}
+                        {pillarBar(toNum(p.athleticism_score), 'ATH', 'bg-violet-500')}
                       </td>
                       <td className="px-4 py-2 hidden lg:table-cell">
                         {pillarBar(toNum(p.production_score), 'PROD', 'bg-teal-500')}
@@ -722,21 +725,20 @@ export default function RookieBoard() {
                       </td>
                       <td className="px-4 py-3">{scoreBar(p.rookie_alpha, 100)}</td>
                       <td className="px-4 py-3 hidden md:table-cell">
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-bold border ${tierMeta.bg} ${tierMeta.color} ${tierMeta.border}`}>
-                          {tier}
-                        </span>
+                        <RookieTier tier={p.rookie_tier} />
                       </td>
                     </>}
 
                     {view === 'athleticism' && <>
+                      <td className="px-4 py-3">{scoreBar(p.athleticism_score)}</td>
                       <td className="px-4 py-3 hidden lg:table-cell">
                         <span className="font-mono text-xs text-slate-300">{fmtN(p.forty_yard_dash)}</span>
                       </td>
                       <td className="px-4 py-3 hidden lg:table-cell">
-                        <span className="font-mono text-xs text-slate-300">{fmtN(p.vertical_jump, 1)}"</span>
+                        <span className="font-mono text-xs text-slate-300">{fmtMeasure(p.vertical_jump, '"', 1)}</span>
                       </td>
                       <td className="px-4 py-3 hidden lg:table-cell">
-                        <span className="font-mono text-xs text-slate-300">{fmtN(p.broad_jump, 0)}"</span>
+                        <span className="font-mono text-xs text-slate-300">{fmtMeasure(p.broad_jump, '"', 0)}</span>
                       </td>
                       <td className="px-4 py-3">{rasBar(p.tiber_ras_v1)}</td>
                       <td className="px-4 py-3">{rasBar(p.tiber_ras_v2)}</td>
@@ -776,12 +778,12 @@ export default function RookieBoard() {
       <div className="flex flex-wrap gap-4 text-xs text-slate-500">
         {view === 'alpha' && <>
           <span className="font-semibold text-slate-400">Rookie Alpha Tier:</span>
-          {([['T1', 'text-emerald-400', '80+'], ['T2', 'text-teal-400', '65–79'],
-             ['T3', 'text-blue-400', '50–64'], ['T4', 'text-amber-400', '35–49'],
+          {([['T1', 'text-emerald-400', '80+'], ['T2', 'text-teal-400', '65–<80'],
+             ['T3', 'text-blue-400', '50–<65'], ['T4', 'text-amber-400', '35–<50'],
              ['T5', 'text-slate-400', '<35']] as const).map(([t, c, r]) => (
             <span key={t}><span className={`font-bold ${c}`}>{t}</span><span className="text-slate-600 ml-1">{r}</span></span>
           ))}
-          <span className="text-slate-600">· DC = draft capital proxy (proj. round) · Age pillar added post-draft</span>
+          <span className="text-slate-600">· DC = draft capital proxy</span>
         </>}
         {view === 'athleticism' && <>
           <span className="font-semibold text-slate-400">TIBER-RAS v2:</span>
@@ -792,9 +794,8 @@ export default function RookieBoard() {
           ))}
         </>}
         {view === 'production' && <>
-          <span className="font-semibold text-slate-400">Production Score:</span>
-          <span>Percentile within position class · <span className="text-slate-400">Dominator</span> = player yards+TDs as share of team total</span>
-          <span className="text-slate-600">cfbfastR 2024 PBP + ESPN team totals</span>
+          <span className="font-semibold text-slate-400">Dominator rating:</span>
+          <span>Player yards+TDs as share of team total</span>
         </>}
       </div>
     </div>

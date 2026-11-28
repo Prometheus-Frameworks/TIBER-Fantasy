@@ -67,6 +67,41 @@ describe('rookie artifact adapter', () => {
     );
   });
 
+  it('preserves independent Fantasy fields on a row enriched with producer scores', () => {
+    const board = mapRookieArtifactToFantasySurface({
+      season: 2026,
+      players: [{
+        name: 'Enriched Rookie',
+        pos: 'WR',
+        playerId: 'wr-enriched',
+        summary: 'Scouting note',
+        tiber_ras_v1: 8.25,
+        tier: 'T2',
+        school: 'Legacy school',
+        context: { school: 'Producer school' },
+        rank: 12,
+        rookie_alpha_rank: 5,
+        tiber_rookie_alpha: 88,
+        talent_score: 74,
+        market_delta: 10,
+        scores: {
+          rookie_alpha_0_100: 67.6259,
+          production_0_100: 0,
+          consensus_delta_positional: null,
+          ras_0_100: 61,
+          evidence_tier: 'consensus_aligned',
+        },
+      }],
+    }, '/tmp/enriched.json');
+
+    expect(board.players[0]).toMatchObject({
+      player_name: 'Enriched Rookie', position: 'WR', player_id: 'wr-enriched',
+      profile_summary: 'Scouting note', tiber_ras_v1: 8.25, rookie_tier: 'T2',
+      school: 'Producer school', rookie_rank: 5, rookie_alpha: 67.6259,
+      production_score: 0, talent_score: 74, consensus_delta: null,
+    });
+  });
+
   it('fails when artifact contract is missing season or rows', () => {
     expect(() => mapRookieArtifactToFantasySurface({ meta: {}, players: [] }, '/tmp/bad.json')).toThrow(RookieIntegrationError);
   });
