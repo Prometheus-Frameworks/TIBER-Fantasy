@@ -7,6 +7,13 @@ Workflow: Creates PRs on GitHub, merged by Architect J after review
 
 ---
 
+### 2026-11-30 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Summary:** Preserved the merged #445 ROP/Teamstate contextual publication, refreshed the canonical candidate for Research #144's provisional Week 12 scoring and unfrozen Week 13 v1, and added bounded Douglas/Tate observations without converting them into enabled follow-ups.
+- **Coverage:** Thirteen repository metadata/default-branch/README checks succeeded. TIBER-ARC was inaccessible, so its successful November 29 evidence remains explicitly dated.
+- **Scope:** `docs/TIBER_NOW.md`, `.claude/context-log.md` and this work log only. Private Page notes were excluded.
+- **Handoff:** Keep PR #439 draft/unmerged and confirm exact scope, zero lag and current-head Core Build.
+
 ### 2026-11-29 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Daily public-document preparation and private companion refresh were authorized; maintainer review/merge, publication, deployment and activation remain separate. No readiness change, review request, contributor message, producer run, provider/model change, contest entry or roster action was performed.
 - **Branch/scope:** Reused open draft PR #439 and branch `codex/tiber-now-daily-update-3`. The branch was zero commits behind Fantasy `main` before writing. Scope remained `docs/TIBER_NOW.md` plus the two repository-required logs.
@@ -1999,3 +2006,7 @@ Rejected malformed Sleeper directory containers at the shared cache boundary and
 - **Status reconciliation:** Recorded merged local draft-context fixes #440 and policy #441 without claiming hosted availability; new issue-level Research #159/#161 and open indexing PR #160 without equating plans with implementation; #144's November 24 off-main Week 12 refinement; new Jeanty/McConkey game observations; and Hunter/Concepcion contextual amendments.
 - **Current evidence:** Fantasy `main` `259aaaea`; Research `main` `048ba2c8`; Research #144 head `9f21203e` with CI run 45385957861; Research #160 head `b88d8ca4` with CI run 45312076956 and exact-head no-findings review; Research #158 unchanged at `79528285`.
 - **Validation/handoff:** Documentation-only update. Verify remote readback, exact three-file scope, zero branch lag and current-head Core Build after the final commit. Keep PR #439 draft and unmerged; do not request reviewers. No live application, private output, hosted client/device, model, scheduled research producer, contest or lineup was run.
+
+### 2026-11-29 — Private Week 11 release record
+
+Reconciled the ROP and Teamstate status entries with the reviewed private delivery. Checked coverage and published hashes against the retained archive and verified the links from TIBER Now. The [release note](../../docs/reviews/rop-tts-private-week11-2026-11-29.md) identifies the retrospective scope and records the independent replay and readback.
