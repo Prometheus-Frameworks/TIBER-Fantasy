@@ -5,6 +5,14 @@ Every agent should append an entry here after completing work.
 
 ---
 
+### 2026-12-01 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. ARC access is restored at unchanged head `11248450`.
+- **Status reconciliation:** Added Burden/Chicago, Jeanty and Jacksonville Week 12 observations; kept Jacksonville's later injury note as contextual amendment; advanced Research #144 to its passing December 1 head without claiming settlement, entry, freeze or activation.
+- **Private boundary:** Private Page notes, personal rankings and other private context were not copied into public files.
+- **Verification target:** Keep #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
 ### 2026-11-30 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Daily public-document preparation and private companion refresh were authorized; maintainer review/merge, publication, deployment and activation remain separate. No readiness change, review request, contributor message, producer run, provider/model change, contest entry or roster action was performed.
 - **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` advanced through #445 and touched the same three documentation/log files; its ROP/Teamstate publication changes were reconciled into this candidate before the daily update. Scope remains `docs/TIBER_NOW.md` plus the two required logs.
