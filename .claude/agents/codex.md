@@ -7,6 +7,14 @@ Workflow: Creates PRs on GitHub, merged by Architect J after review
 
 ---
 
+### 2026-12-01 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. ARC access is restored at unchanged head `11248450`.
+- **Status reconciliation:** Added Burden/Chicago, Jeanty and Jacksonville Week 12 observations; kept Jacksonville's later injury note as contextual amendment; advanced Research #144 to its passing December 1 head without claiming settlement, entry, freeze or activation.
+- **Private boundary:** Private Page notes, personal rankings and other private context were not copied into public files.
+- **Verification target:** Keep #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
 ### 2026-11-30 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Summary:** Preserved the merged #445 ROP/Teamstate contextual publication, refreshed the canonical candidate for Research #144's provisional Week 12 scoring and unfrozen Week 13 v1, and added bounded Douglas/Tate observations without converting them into enabled follow-ups.
