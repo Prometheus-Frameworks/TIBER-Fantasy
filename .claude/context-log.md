@@ -5,6 +5,14 @@ Every agent should append an entry here after completing work.
 
 ---
 
+### 2026-12-02 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. No default-branch pin moved after December 1.
+- **Status reconciliation:** Added reviewed-but-unmerged Week 13 preview packet #192, the December 2 Jacksonville route-share supplement, the December 1 Concepcion/McConkey game records, and Research #144's passing Wednesday Codex-only revision without claiming postgame resolution, settlement, entry, freeze, merge or activation.
+- **Private boundary:** Private Page notes, personal rankings and other private context were not copied into public files.
+- **Verification target:** Keep #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
 ### 2026-12-01 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
