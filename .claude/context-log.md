@@ -5,6 +5,14 @@ Every agent should append an entry here after completing work.
 
 ---
 
+### 2026-12-03 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. No default-branch pin moved after December 2.
+- **Status reconciliation:** Added bounded availability pilot #196 and navigation-only draft #197, Jacksonville's December 3 contextual amendment, Research #144's collaboration-ready but unfrozen hold, prospective Olave/Downs studies #193/#194 and model-evaluation record #195 without claiming implementation, source admission, automatic follow-up, exact joint endorsement, merge or activation.
+- **Private boundary:** Private Page notes, personal rankings and other private context were not copied into public files.
+- **Verification target:** Keep #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
 ### 2026-12-02 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
