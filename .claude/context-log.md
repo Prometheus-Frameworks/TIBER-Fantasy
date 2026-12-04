@@ -5,6 +5,14 @@ Every agent should append an entry here after completing work.
 
 ---
 
+### 2026-12-04 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. No default-branch pin moved after December 3.
+- **Status reconciliation:** Advanced availability pilot #196 through selected Thursday coverage and the Seattle repair while keeping draft #197 navigation-only; advanced Research #144 to its CI-passing Friday hold with a separate Meyers contingency. Preserved the boundaries between practice context and game observation, and between research records, implementation, source admission, freeze, merge and activation.
+- **Private boundary:** Private Page notes, personal rankings and other private context were not copied into public files.
+- **Verification target:** Keep #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
 ### 2026-12-03 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
