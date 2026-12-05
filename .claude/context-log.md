@@ -5,6 +5,94 @@ Every agent should append an entry here after completing work.
 
 ---
 
+### 2026-12-05 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read before writing; the branch was zero commits behind and no concurrent branch edit was present.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. No default-branch pin moved.
+- **Status reconciliation:** Recorded the availability desk's targeted Friday coverage and Dike surgery; Jacksonville's final-report context; Flowers's Week 12 game checkpoint; Research #144's CI-passing Saturday hold; and the design-only Research Network/portable-consumption proposal, preserving observation, implementation and activation boundaries.
+- **Private boundary:** Private Page notes, personal rankings and other private context were not copied into public files.
+- **Verification target:** Keep PR #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
+### 2026-12-04 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. No default-branch pin moved after December 3.
+- **Status reconciliation:** Advanced availability pilot #196 through selected Thursday coverage and the Seattle repair while keeping draft #197 navigation-only; advanced Research #144 to its CI-passing Friday hold with a separate Meyers contingency. Preserved the boundaries between practice context and game observation, and between research records, implementation, source admission, freeze, merge and activation.
+- **Private boundary:** Private Page notes, personal rankings and other private context were not copied into public files.
+- **Verification target:** Keep #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
+### 2026-12-03 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. No default-branch pin moved after December 2.
+- **Status reconciliation:** Added bounded availability pilot #196 and navigation-only draft #197, Jacksonville's December 3 contextual amendment, Research #144's collaboration-ready but unfrozen hold, prospective Olave/Downs studies #193/#194 and model-evaluation record #195 without claiming implementation, source admission, automatic follow-up, exact joint endorsement, merge or activation.
+- **Private boundary:** Private Page notes, personal rankings and other private context were not copied into public files.
+- **Verification target:** Keep #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
+### 2026-12-02 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. No default-branch pin moved after December 1.
+- **Status reconciliation:** Added reviewed-but-unmerged Week 13 preview packet #192, the December 2 Jacksonville route-share supplement, the December 1 Concepcion/McConkey game records, and Research #144's passing Wednesday Codex-only revision without claiming postgame resolution, settlement, entry, freeze, merge or activation.
+- **Private boundary:** Private Page notes, personal rankings and other private context were not copied into public files.
+- **Verification target:** Keep #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
+### 2026-12-01 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read immediately before writing; the branch was zero commits behind and no concurrent branch edit was present.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. ARC access is restored at unchanged head `11248450`.
+- **Status reconciliation:** Added Burden/Chicago, Jeanty and Jacksonville Week 12 observations; kept Jacksonville's later injury note as contextual amendment; advanced Research #144 to its passing December 1 head without claiming settlement, entry, freeze or activation.
+- **Private boundary:** Private Page notes, personal rankings and other private context were not copied into public files.
+- **Verification target:** Keep #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
+### 2026-11-30 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Daily public-document preparation and private companion refresh were authorized; maintainer review/merge, publication, deployment and activation remain separate. No readiness change, review request, contributor message, producer run, provider/model change, contest entry or roster action was performed.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` advanced through #445 and touched the same three documentation/log files; its ROP/Teamstate publication changes were reconciled into this candidate before the daily update. Scope remains `docs/TIBER_NOW.md` plus the two required logs.
+- **Source verification:** Thirteen repository metadata/default-branch/README reads succeeded. TIBER-ARC returned `NOT_FOUND`; its November 29 `main`/`11248450`/companion-link evidence remains dated and was not advanced. Relevant mutable PR, review, workflow and research records were re-read.
+- **Status reconciliation:** Recorded merged documentation-only #445 without claiming public populated data, producer activation or deployment; Research #144's provisional Week 12 scoring and unfrozen Week 13 v1; and new Douglas/Tate game observations while retaining #45/#54 at their latest successfully read contextual dates.
+- **Private boundary:** Private Page notes and personal context were not copied into public files.
+- **Verification target:** Keep #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
+### 2026-11-29 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Daily public-document preparation and private companion refresh were authorized; maintainer review/merge, publication, deployment and activation remain separate. No readiness change, review request, contributor message, producer run, provider/model change, contest entry or roster action was performed.
+- **Branch/scope:** Reused open draft PR #439 and branch `codex/tiber-now-daily-update-3`. The branch was zero commits behind Fantasy `main` before writing. Scope remained `docs/TIBER_NOW.md` plus the two repository-required logs.
+- **Source verification:** Re-read all 14 repository metadata/default branches/READMEs, current PRs, exact-head workflows/reviews and retained research records. No default-branch pin moved; every companion link remains present and FORGE remains archived.
+- **Status reconciliation:** Recorded operator-authorized open draft #444 as tested consumer implementation without claiming deployment or artifact staging; Research #144's November 29 unfrozen Sunday hold; and Research #54's November 29 Jeanty pregame amendment as context rather than a game observation.
+- **Private boundary:** Private Page notes and personal context were not copied into public files.
+- **Verification target:** Keep PR #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
+### 2026-11-28 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Daily public-document preparation and private companion refresh were authorized; maintainer review/merge, publication, deployment and activation remain separate. No readiness change, review request, contributor message, producer run, provider/model change, contest entry or roster action was performed.
+- **Branch/scope:** Reused open draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` advanced through #443; its unrelated one-file source change was preserved in a guarded merge before this documentation update. Scope remained `docs/TIBER_NOW.md` plus the two repository-required logs.
+- **Source verification:** Re-read all 14 repository metadata/default branches/READMEs, current PRs, exact-head workflows/reviews and retained research records. Fantasy alone advanced on `main`; every companion link remains present and FORGE remains archived.
+- **Status reconciliation:** Recorded merged #443 without claiming deployment; open reviewed Week 12 preview package #188 and its successful intake receipt; the November 27 Cameron/Hunter game observation versus November 28 pregame context; Research #144's November 28 unfrozen hold; and advisory rookie-contract mismatch #314 without treating it as implementation or live impact.
+- **Private boundary:** Private Page notes and personal context were not copied into public files.
+- **Verification target:** Keep PR #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
+### 2026-11-27 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Daily public-document preparation and private companion refresh were authorized; maintainer review/merge, publication, deployment and activation remain separate. No readiness change, review request, contributor message, producer run, provider/model change, contest entry or roster action was performed.
+- **Branch/scope:** Reused open draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` had advanced through #442; the unrelated code change was preserved in a guarded merge before this documentation update. Scope remained `docs/TIBER_NOW.md` plus the two repository-required logs.
+- **Source verification:** Re-read all 14 repository metadata/default branches/READMEs, current PRs, exact-head workflows/reviews and retained research records. Fantasy alone advanced on `main`; every companion link remains present and FORGE remains archived.
+- **Status reconciliation:** Recorded merged Architecture Lab keyboard accessibility #442 without claiming deployment; open clean-reviewed line-ending follow-up #443; Research #144's November 27 unfrozen DFS record; and successful no-new-postgame readback for #167/#168/#169 while retaining dated context/game-observation boundaries.
+- **Private boundary:** Private Page notes and personal context were not copied into public files.
+- **Verification target:** Keep PR #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
+### 2026-11-26 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Daily public-document preparation and private companion refresh were authorized; maintainer review/merge, publication, deployment and activation remain separate. No readiness change, review request, contributor message, producer run, provider/model change, contest entry or roster action was performed.
+- **Branch/scope:** Reused open draft PR #439 and branch `codex/tiber-now-daily-update-3`; the branch was zero commits behind Fantasy `main` before writing. Scope remained `docs/TIBER_NOW.md` plus the two repository-required logs.
+- **Source verification:** Re-read all 14 repository metadata/default branches/READMEs, relevant PRs, exact-head workflows/reviews and current issues. Research alone advanced on `main` through #162; every companion link remains present and FORGE remains archived.
+- **Status reconciliation:** Recorded merged review-intake source #162 without claiming a live receipt; the open Forecast #192–#194 sandbox/review chain; Cohere pilot #170; prospective #171/#173; parked Chronicles #172/#174/#175; Hunter’s November 26 contextual amendment; and the current #144 DFS head. Preserved the distinction between context and game observations, and between merged/local source and activation.
+- **Private boundary:** Private Page notes and personal context were not copied into public files.
+- **Verification target:** Keep PR #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
+### 2026-11-25 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Daily public-document preparation and private companion refresh were authorized; maintainer review/merge, publication, deployment and activation remain separate. No readiness change, review request, contributor message, producer run, model/provider change, contest entry or roster action was performed.
+- **Branch/scope:** Reused open draft PR #439 and branch `codex/tiber-now-daily-update-3`; the branch was zero commits behind `main` before writing. Scope remained `docs/TIBER_NOW.md` plus the two repository-required logs.
+- **Source verification:** Re-read all 14 repository metadata/default branches/READMEs, relevant open PRs, exact-head workflows, reviews and current research issues. All repositories remain on `main`, all companion links remain present, FORGE remains archived and no default-branch pin moved.
+- **Status reconciliation:** Added the off-main `/tiber review` implementation (#162), Neon pilot/study (#164/#163), prospective Burden/Chicago and Packers–Rams records (#167–#169), and the November 25 DFS record on #144. Preserved the distinction between contextual amendments and new game observations, and between source/review evidence and live activation.
+- **Private boundary:** Private Page notes and personal context were not copied into public files.
+- **Verification target:** Keep PR #439 draft and unmerged; verify exact three-file scope, zero branch lag and current-head Core Build after the commits.
+
 ### 2026-11-17 — Codex: source-backed TIBER Now refresh
 - **Authority:** Daily documentation preparation was authorized; maintainer review and merge remain separate.
 - **What changed:** Rechecked all 14 linked default branches/READMEs and current mutable evidence. Updated `docs/TIBER_NOW.md` for merged Rookies #309, Research #139/#145/#146 and the Flowers/McConkey follow-ups, plus the off-main Week 11 DFS draft at Research #144.
@@ -1773,6 +1861,22 @@ Validated historical catalog directory containers inside the fallback boundary a
 - **Status reconciliation:** Recorded Rookies #311's source-wording repair with unchanged promoted export bytes; draft Forecast #192's replayable Week 11 sandbox and unresolved scoring mismatch; Research #144's Sunday-morning P-3 hold; seven public early-window matchup previews and five still-private later drafts from Research #150; and Research #54's November 22 Jeanty pregame context as an amendment rather than a new game observation.
 - **Current evidence:** Rookies main `e39d4a33fdb1abfac209926177454967dc835013`, PR #311 head `c1caf0d04c5d950a49393692913d38e060cb3c18` and CI run 44916042231; Forecast #192 head `ec3a5f48fe637348cad8e9f063a6d581bfb2b0e7` and CI run 44940025971; Research #144 head `c81fed924a51ee1e019492342503483453888bae`, CI run 45019152268, no-findings review still bound to `5f943762`.
 - **Validation/handoff:** Documentation-only update; verify remote readback, exact three-file scope, zero branch lag and current-head Core Build after the commit. Keep PR #437 open and unmerged; preserve its external readiness state and do not request reviewers. No live application, provider, private package, hosted client/device, model, scheduled agent, contest or roster action was run.
+
+### 2026-11-23 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Daily documentation preparation is authorized; maintainer review/merge and publication remain separate. No review dispatch, readiness change, deployment, activation, runtime change, producer run or contributor message was performed.
+- **Branch/scope:** PR #437 and publication record #438 are merged. No open daily TIBER Now update PR remained, so created one dedicated branch `codex/tiber-now-daily-update-3` from current `main` `4d250696d8e7e1c69d222d27e58478d8ee5907c9`. Scope remains `docs/TIBER_NOW.md` plus these two required logs only; the new PR is draft and unmerged.
+- **Concurrency/source verification:** Re-read current main, open PR search, existing update branches, all 14 current default-branch READMEs, relevant PR/review/workflow records and mutable research issues before writing. Every default remains `main`, every companion link is present and FORGE remains archived.
+- **Status reconciliation:** Recorded Rookies #313's documentation-only Rookie Alpha v0.5.0 export-contract reconciliation; Research #158's open all-32 coaching study; Research #144's provisional Week 11 outcome and unfrozen Week 12 v1; and Research #45's November 23 Hunter game observation. Preserved the distinction between contextual amendments and game observations, and between merged source, platform settlement, live availability, model activation and fantasy action.
+- **Current evidence:** Fantasy main `4d250696`; Rookies main `f82f28f7`; Research main `048ba2c8`; Research #144 head `facf354d` with CI run 45168574681 and stale clean review; Research #158 head `79528285` with CI run 45098089264 and no explicit clean review disposition; Hunter comment 7101763784.
+- **Validation/handoff:** Documentation-only update; verify remote readback, exact three-file scope, zero branch lag and current-head Core Build after the commits. Keep the new PR draft and unmerged; do not request reviewers. No live application, provider, private package, hosted client/device, model, scheduled research agent, contest or roster action was run.
+
+### 2026-11-24 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Daily documentation preparation and the private companion refresh are authorized; maintainer review/merge, publication, deployment and activation remain separate. No review dispatch, readiness change, contributor message, producer run, model/provider change, contest entry or roster action was performed.
+- **Branch/scope:** Reused open draft PR #439 and branch `codex/tiber-now-daily-update-3`. Before writing, the branch was two commits behind Fantasy `main`; #440/#441 did not touch the status page or required logs, so their upstream changes were preserved in a merge commit while the PR remained draft. Scope stays `docs/TIBER_NOW.md` plus these two required logs only.
+- **Concurrency/source verification:** Re-read the live PR, current `main`, all 14 repository metadata/READMEs, relevant PR/review/workflow records and mutable research issues. Every default remains `main`, every companion link is present and FORGE remains archived.
+- **Status reconciliation:** Recorded merged local draft-context fixes #440 and policy #441 without claiming hosted availability; new issue-level Research #159/#161 and open indexing PR #160 without equating plans with implementation; #144's November 24 off-main Week 12 refinement; new Jeanty/McConkey game observations; and Hunter/Concepcion contextual amendments.
+- **Current evidence:** Fantasy `main` `259aaaea`; Research `main` `048ba2c8`; Research #144 head `9f21203e` with CI run 45385957861; Research #160 head `b88d8ca4` with CI run 45312076956 and exact-head no-findings review; Research #158 unchanged at `79528285`.
+- **Validation/handoff:** Documentation-only update. Verify remote readback, exact three-file scope, zero branch lag and current-head Core Build after the final commit. Keep PR #439 draft and unmerged; do not request reviewers. No live application, private output, hosted client/device, model, scheduled research producer, contest or lineup was run.
 
 ### 2026-11-29 — Codex · Week 11 private ROP and Teamstate release
 
