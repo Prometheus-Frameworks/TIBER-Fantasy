@@ -7,6 +7,13 @@ Workflow: Creates PRs on GitHub, merged by Architect J after review
 
 ---
 
+### 2026-12-05 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Summary:** Recorded targeted Friday availability evidence, Jacksonville final-report context, Flowers's completed Week 12 observation, Research #144's CI-passing Saturday hold and the inactive Research Network/portable-consumption proposal without claiming preview implementation, source admission, freeze, deployment or activation.
+- **Coverage:** All 14 repository metadata/default-branch/README checks succeeded; no default-branch pin moved, every companion link remains present and FORGE remains archived.
+- **Scope:** `docs/TIBER_NOW.md`, `.claude/context-log.md` and this work log only. Private Page notes were excluded.
+- **Handoff:** Keep PR #439 draft/unmerged and confirm exact scope, zero lag and current-head Core Build.
+
 ### 2026-12-04 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Summary:** Recorded the availability desk's selected Thursday coverage and Seattle repair, plus Research #144's CI-passing Friday hold and Meyers contingency, without claiming preview implementation, source admission, freeze, exact joint endorsement, merge or activation.
