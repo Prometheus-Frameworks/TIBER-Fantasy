@@ -5,6 +5,14 @@ Every agent should append an entry here after completing work.
 
 ---
 
+### 2026-12-06 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read before writing; the branch was zero commits behind and no concurrent branch edit was present.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. No default-branch pin moved. openai/mcpfs metadata and head were readable; a fresh README content read failed, so the December 5 content verification date was retained explicitly.
+- **Status reconciliation:** Recorded the availability desk's Saturday transactions and late designation repairs; Research #144's CI-passing Sunday-morning hold; and design-only Ops #101 without claiming inactives, role inheritance, freeze, installation, endpoint access, deployment or activation.
+- **Scope:** `docs/TIBER_NOW.md`, `.claude/context-log.md` and `.claude/agents/codex.md` only. Private Page notes and private Week 12 ROP/Teamstate artifacts were excluded.
+- **Validation:** Documentation text and links checked before commit; final remote readback, exact three-file scope, branch lag and final-head Core Build remain required after the last write.
+
 ### 2026-12-05 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read before writing; the branch was zero commits behind and no concurrent branch edit was present.
