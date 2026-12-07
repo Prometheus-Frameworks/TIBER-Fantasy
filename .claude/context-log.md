@@ -5,6 +5,14 @@ Every agent should append an entry here after completing work.
 
 ---
 
+### 2026-12-07 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files are to be re-read immediately before writing; branch lag and exact scope are rechecked after the final commit.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. No default-branch pin moved after December 6. openai/mcpfs metadata, head and README also read successfully.
+- **Status reconciliation:** Recorded the availability desk's 13/14 inactive-list coverage and separate Tennessee game observation; Jacksonville, Olave and Wallace Week 13 evidence; Research #144's frozen/provisionally scored Week 13 record and unfrozen Week 14 first draft; and design-only MCPFS/Research Network work without claiming settlement, entry, acceptance, installation, deployment or activation.
+- **Scope:** `docs/TIBER_NOW.md`, `.claude/context-log.md` and `.claude/agents/codex.md` only. Private Page notes, personal rankings and private Week 12 ROP/Teamstate artifacts were excluded.
+- **Validation:** Documentation text and links checked before commit; final remote readback, exact three-file scope, branch lag and final-head Core Build remain required after the last write.
+
 ### 2026-12-06 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files were re-read before writing; the branch was zero commits behind and no concurrent branch edit was present.
