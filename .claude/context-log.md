@@ -1781,3 +1781,7 @@ Updated the ROP and Teamstate entries in `docs/TIBER_NOW.md`. The [release note]
 ### 2026-12-07 — Codex · Duplicate power health route
 
 Removed the later `GET /api/power/health` registration in `server/routes.ts`. On both revisions, HTTP checks against temporary PostgreSQL returned 200 for successful queries and 500 when either query failed. Both revisions reported zero counts for populated tables. The application build passed.
+
+### 2026-12-07 — Codex · Power health database counts
+
+Fixed `GET /api/power/health` to read PostgreSQL result rows and serialize counts as numbers. Compared the HTTP response with direct SQL on two populated fixtures and an empty database. Both table-failure checks, the regression test and the application build passed.

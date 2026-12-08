@@ -1951,3 +1951,7 @@ Reconciled the ROP and Teamstate status entries with the reviewed private delive
 ### 2026-12-07 — Power health route cleanup
 
 Removed the duplicate registration in `server/routes.ts`. Verified route order, both HTTP response paths against temporary PostgreSQL, and the application build. See the shared context log for the existing count discrepancy.
+
+### 2026-12-07 — Power health count regression
+
+Extracted the handler from `server/routes.ts` into `server/routes/powerHealthRoute.ts` and added a route regression test. Verified live SQL counts and the latest update after additional inserts using temporary PostgreSQL.
