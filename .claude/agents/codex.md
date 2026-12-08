@@ -7,6 +7,13 @@ Workflow: Creates PRs on GitHub, merged by Architect J after review
 
 ---
 
+### 2026-12-08 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Summary:** Closed the Week 13 desk with its timing failure explicit; retained the Week 14 successor as proposed/inactive; recorded Jeanty's bye as context rather than production; added the two reviewed, CI-passing but unmerged power-health PRs; and advanced the unfrozen Week 14 DFS multi-model round.
+- **Coverage:** All 14 repository metadata/default-branch/README checks succeeded; no default-branch pin moved after December 7, every companion link remains present and FORGE remains archived. Ops #102's missing routine findings were not reconstructed.
+- **Scope:** `docs/TIBER_NOW.md`, `.claude/context-log.md` and this work log only. Private Page notes, personal rankings and other private context were excluded.
+- **Handoff:** Keep PR #439 draft/unmerged and confirm exact scope, zero lag and current-head Core Build. Week 14 desk activation, DFS acceptance/freeze and power-health merge/deployment remain separate decisions.
+
 ### 2026-12-07 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Summary:** Recorded 13/14 availability coverage plus separate Week 13 game observations for Tennessee, Jacksonville, Olave and Wallace; froze/provisionally scored the Week 13 DFS line; opened an unfrozen Week 14 draft; and freshly verified MCPFS's design-only upstream boundary.
