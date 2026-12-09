@@ -5,6 +5,14 @@ Every agent should append an entry here after completing work.
 
 ---
 
+### 2026-12-09 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files are re-read immediately before writing; branch lag and exact scope are rechecked after the final commit.
+- **Source verification:** All 14 repository metadata/default-branch/README reads succeeded; every repository remains on `main`, every companion link remains present and FORGE remains archived. No default-branch pin moved after December 8.
+- **Status reconciliation:** Added Jacksonville's source correction/coaching context, Concepcion's Week 13 game observation and the Week 13 question-order audit; held the unfrozen Week 14 DFS nine at the current CI-passing head; and recorded Ops #102's reproduced literal-path cause without reconstructing the two missing routine findings.
+- **Scope:** `docs/TIBER_NOW.md`, `.claude/context-log.md` and `.claude/agents/codex.md` only. Private Page notes, personal rankings and other private context were excluded.
+- **Validation:** Documentation text and links checked before commit; final remote readback, exact three-file scope, branch lag and final-head Core Build remain required after the last write.
+
 ### 2026-12-08 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Branch/concurrency:** Reused draft PR #439 and branch `codex/tiber-now-daily-update-3`. Fantasy `main` and the branch files are to be re-read immediately before writing; branch lag and exact scope are rechecked after the final commit.
