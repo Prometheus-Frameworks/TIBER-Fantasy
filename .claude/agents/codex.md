@@ -7,6 +7,13 @@ Workflow: Creates PRs on GitHub, merged by Architect J after review
 
 ---
 
+### 2026-12-09 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Summary:** Added the Week 13 question-order audit, Jacksonville's route-count/coaching amendment, Concepcion's Week 13 observation, the held and unfrozen Week 14 DFS record, and Ops #102's reproduced posting diagnosis while preserving evidence and activation boundaries.
+- **Coverage:** All 14 repository metadata/default-branch/README checks succeeded; no default-branch pin moved after December 8, every companion link remains present and FORGE remains archived. The two literal-path ledger findings were not reconstructed.
+- **Scope:** `docs/TIBER_NOW.md`, `.claude/context-log.md` and this work log only. Private Page notes, personal rankings and other private context were excluded.
+- **Handoff:** Keep PR #439 draft/unmerged and confirm exact scope, zero lag and current-head Core Build. DFS disposition/freeze, routine-ledger recovery and ordinary study follow-through remain separate work.
+
 ### 2026-12-08 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Summary:** Closed the Week 13 desk with its timing failure explicit; retained the Week 14 successor as proposed/inactive; recorded Jeanty's bye as context rather than production; added the two reviewed, CI-passing but unmerged power-health PRs; and advanced the unfrozen Week 14 DFS multi-model round.
