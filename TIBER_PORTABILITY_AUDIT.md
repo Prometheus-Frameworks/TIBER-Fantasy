@@ -2,9 +2,11 @@
 **Date:** March 12, 2026  
 **Scope:** Portability-first. Goal is Replit-optional, not Replit-free.
 
+> This audit records findings and proposed remediation as of March 12, 2026. Its commands, checkboxes and status table describe that assessment. Verify current status separately. Credential changes, history rewrites, and direct or force pushes to `main` require Joe’s live approval for the specific action. For any default-branch update, follow [TIBER-Ops #66](https://github.com/Prometheus-Frameworks/TIBER-Ops/issues/66), the [shared merge checklist](https://github.com/Prometheus-Frameworks/TIBER-Ops/blob/main/runbooks/merge-checklist.md), and any stricter task restrictions.
+
 ---
 
-## ⚠️ P0 SECURITY — ACT NOW
+## P0 security finding recorded March 12, 2026
 
 **A GitHub Personal Access Token is stored in `.replit` under `[userenv.shared]`.**
 
@@ -14,7 +16,7 @@ replit-tiber = "github_pat_11BUNNJMI06..."
 
 `.replit` **is tracked by git** and has been pushed to the public GitHub repo. The token is in commit history. It must be treated as fully compromised.
 
-### Immediate steps (do these now, in order):
+### Historical remediation recommendations
 
 1. **Revoke the token at GitHub.com → Settings → Developer Settings → Personal access tokens → [the token] → Delete**
 2. **Edit `.replit` in the Replit Shell** — remove the `[userenv.shared]` block:
@@ -114,7 +116,7 @@ Manual triggers exist at `POST /api/nightly/buys-sells/process` (admin-authentic
 
 ## 5. Portability Refactor Plan
 
-### P0 — Security cleanup (do today)
+### P0 — Security cleanup proposed March 12, 2026
 
 - [ ] **Revoke the exposed GitHub PAT** at github.com/settings/tokens
 - [ ] **Remove PAT from `.replit`** (edit manually in shell, remove `[userenv.shared]` block)
