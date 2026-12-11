@@ -107,6 +107,11 @@ The existing endpoint adds optional `trends`: Sleeper public /players/nfl/trendi
 
 Validation: 64 tests across six affected service/shared/UI/Team/routes/containment suites pass. Full build passed; repository typecheck comparison recorded in PR receipt. No live roster fixtures or screenshots committed. Draft-only change; no merge/production or independent-review claim.
 
+### League navigation (#375, 2026-09-13)
+`teamLeagues.ts` provides request-time public account/season league discovery and on-selection roster membership. Strict input and source schemas preserve numeric IDs as strings, unknown scoring as null and zero reception scoring as zero. Lists above 128, duplicate IDs, mismatched seasons, incomplete selected-league rosters and conflicting memberships fail unavailable without returning partial selectable data. No player-directory or all-league roster fan-out. Separate response clocks identify account, league-list and selected league/roster retrieval.
+
+The collapsible phone picker retains the public list in page memory while navigating existing Team URLs; it does not add browser persistence or authenticated ownership. Name/format search, empty/error states, explicit season selection and multiple-roster choice are included. URL navigation and rapid switching invalidate late membership responses. Existing study confirmation and handoff isolation remain in place. A `team-auth` profile also exposes the owner-scoped linked-account path documented in `../teamAuth/MODULE.md`; no private link or My Leagues state is attached to public packets.
+
 ## Nineteen additional historical profiles — 2026-09-13 preparation
 
 This branch pins published Data preparation commit
@@ -193,3 +198,25 @@ Publication boundary: Fantasy draft PRs previously triggered automatic Railway p
 ## 2026-09-14 — Weekly consumer preparation
 
 An additive `/api/draft-review/weekly` endpoint accepts explicit season/week and returns unavailable until separately admitted. Offline preview/policy lives in `externalModels/weeklyBoxscore`; no weekly artifact is embedded or served, and no environment toggle grants admission. Historical evidence and existing Team packets remain unchanged. See that module and the weekly-consumer preparation audit for validation and release boundaries.
+
+## 2026-09-16 — Waiver context and selected shortlist (#371 follow-up)
+
+Operator requested the smallest useful waiver-handoff improvement after league-by-league use: waiver settings, budget/priority and timestamped candidate membership. Additive `waiver_context` on the roster response retains raw numeric Sleeper settings separately from the interpreted system (0 rolling / 1 reverse standings / 2 FAAB; other codes unknown) and calculated FAAB remaining. Missing/invalid values never default to zero or $100. Remaining = current configured league budget minus reported roster usage; signed usage is retained because adjustments can produce credits. Unsafe or negative results are unknown. This is not a pending-bid-adjusted balance or a reconstructed original budget; no adjustment ledger is reconciled.
+
+`GET /api/draft-review/waiver-candidates?sleeper_url=…` uses the existing strict complete-membership validator and 24-hour directory cache. All primary, starter, reserve and taxi memberships are excluded across every league roster. Scope/count/identity conflicts fail closed. The bounded pool includes only active directory QB/RB/WR/TE entries with recognized NFL teams; that filter does not establish health, playing time or fantasy eligibility. Alphabetical order is not a recommendation. No new provider, env var, DB, authentication or transaction path is introduced.
+
+The new Team panel checks on explicit action, searches locally, displays up to 50 matches, and allows at most five exact selections. Copy agent context and Discuss comparison carry only that shortlist, fresh settings and separate league/roster/directory clocks. The original roster snapshot remains separately timestamped. Refresh clears prior results/selections immediately, errors stay visible, and navigation/unmount invalidate pending responses. Roster refresh clears the attachment even when fixture timestamps coincide. No selection or check is silently treated as manager intent to add a player. Pending claims/results, claim locks/eligibility, processing times and minimum bid remain unavailable. The draft board never establishes present ownership.
+
+Existing TE exploration and history remain unchanged. New packets add `waiver_exploration` (explicit unavailable when no matching check exists); no existing field is removed. Source references: https://docs.sleeper.com/ , https://support.sleeper.com/en/articles/9656662-what-types-of-waivers-do-you-support , https://support.sleeper.com/en/articles/1876040-how-does-faab-bidding-work . The roster API code mapping is an adapter interpretation, not a claim the help articles document numeric enum values.
+
+## 2026-09-19 — Pairwise waiver comparison (#404)
+
+The checked shortlist offers “Compare [player] with another waiver player.” Keep the first candidate while searching/selecting a second, then choose that second candidate from the other shortlist entries. The existing admitted historical endpoint and comparison table supply 2025 weeks 1–18 evidence, denominators and explicit missing coverage. Current directory metadata remains separate from historical teams. No new endpoint, provider, environment variable or evidence admission.
+
+“Discuss this waiver comparison” copies normal roster context, exactly two selected waiver candidates, independent check clocks, validated historical evidence/provenance and explicit Forecast unavailability. It does not copy the full candidate pool or unrelated shortlist entries. An additive `waiver_comparison` v1 field leaves existing packet contracts intact. Pair/shortlist changes remount evidence and invalidate clipboard completions; refresh and review scope changes clear comparison state. This is read-only decision support without rankings, claims or inferred manager intent. Forecast projection and postgame scoring are separate work.
+
+### Team historical Data workspace (v0)
+- `GET /api/draft-review/data` returns only the integrity-pinned 2025 admitted cohort (currently 94 profiles), with existing cached Sleeper name labels and a separate directory acquisition clock. Directory failure preserves historical evidence with ID labels. No new source or identity admission.
+- `DraftReviewData` loads on demand in Team; search by name/ID, historical-position filter, selectable raw metrics, totals/means sorting and up to four explicitly selected comparisons. Missing values sort last in both directions. Share totals stay unavailable.
+- `shared/teamHistoricalData.ts` validates the catalog and builds a selected-only historical investigation attachment while retaining the base roster snapshot. No preference, player ranking, ownership, current role, claim eligibility or transaction is inferred.
+- 2026 Weekly Pulse, forecasts and historical weekly-series charts are outside this slice. Actual phone acceptance remains a separate gate.

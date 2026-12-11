@@ -12,6 +12,20 @@ afterEach(() => {
 });
 
 describe('Draft Review public route', () => {
+  test('reconciled router retains league navigation and main public endpoints together', async () => {
+    const fetchMock = jest.fn();
+    global.fetch = fetchMock as typeof fetch;
+    const app = express();
+    app.use(createDraftReviewRouter());
+    for (const endpoint of ['leagues', 'league-rosters', 'waiver-candidates', 'weekly', 'evidence', 'resolve']) {
+      const response = await request(app).get(`/api/draft-review/${endpoint}`);
+      expect(response.status).toBe(400);
+      expect(response.body.status).toBe('invalid_input');
+      expect(response.headers['cache-control']).toBe('no-store');
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   test('returns no-store and does not expose upstream error detail', async () => {
     global.fetch = jest.fn(async () => {
       throw new Error('private upstream diagnostic');
@@ -186,4 +200,27 @@ describe('weekly evidence preparation route', () => {
     const result=await request(app).get('/api/draft-review/weekly'+query);
     expect(result.status).toBe(400);expect(result.headers['cache-control']).toBe('no-store');
   });
+});
+
+test('historical data route preserves evidence with ID labels when the directory is unavailable', async () => {
+  global.fetch = jest.fn(async () => { throw new Error('private directory diagnostic'); }) as typeof fetch;
+  const app = express(); app.use(createDraftReviewRouter());
+  const result = await request(app).get('/api/draft-review/data');
+  expect(result.status).toBe(200);
+  expect(result.headers['cache-control']).toBe('no-store');
+  expect(result.body.evidence.players).toHaveLength(94);
+  expect(result.body.directory.fetched_at).toBeNull();
+  expect(result.body.labels[0].name).toMatch(/^Sleeper player /);
+  expect(JSON.stringify(result.body)).not.toContain('private directory diagnostic');
+});
+
+test('successful null directory payload falls back to ID labels without failing the historical route', async () => {
+  global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => null, text: async () => 'null' } as Response)) as typeof fetch;
+  const app = express(); app.use(createDraftReviewRouter());
+  const result = await request(app).get('/api/draft-review/data');
+  expect(result.status).toBe(200);
+  expect(result.body.evidence.status).toBe('available');
+  expect(result.body.evidence.players).toHaveLength(94);
+  expect(result.body.directory.fetched_at).toBeNull();
+  expect(result.body.labels.every((p: { name: string; player_id: string }) => p.name === `Sleeper player ${p.player_id}`)).toBe(true);
 });

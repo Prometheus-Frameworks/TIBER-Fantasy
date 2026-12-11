@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import { mkdir, writeFile } from 'fs/promises';
 import { dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { TRAILING_PRODUCTION_CACHE_PATH, type DraftPosition, type TrailingProductionArtifact } from '../server/mcp/draftContextTrailingVor';
 import { TRAILING_PRODUCTION_SOURCE_REFERENCE } from '../server/mcp/draftContextStdioLogic';
 
@@ -124,7 +125,9 @@ async function main(): Promise<void> {
     players: rows,
   };
 
-  const outputPath = resolve(process.cwd(), TRAILING_PRODUCTION_CACHE_PATH);
+  // Same repo-root resolution the MCP server reads from (scripts/ -> repo root), independent of cwd.
+  const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+  const outputPath = resolve(repoRoot, TRAILING_PRODUCTION_CACHE_PATH);
   await mkdir(dirname(outputPath), { recursive: true });
   await writeFile(outputPath, `${JSON.stringify(artifact, null, 2)}\n`, 'utf8');
   console.error(`[draft-trailing-production] wrote ${rows.length} 2025 REG players to ${TRAILING_PRODUCTION_CACHE_PATH}`);

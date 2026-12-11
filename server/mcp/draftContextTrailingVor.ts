@@ -31,7 +31,8 @@ export type TrailingProductionArtifact = {
   players: TrailingProductionPlayer[];
 };
 
-export type ReplacementRanks = Record<DraftPosition, number>;
+// null = the league has no starter demand at that position, so there is no replacement level.
+export type ReplacementRanks = Record<DraftPosition, number | null>;
 
 function normalizeName(name: string): string {
   return name
@@ -63,6 +64,25 @@ function rankPosition(players: TrailingProductionPlayer[], position: DraftPositi
     });
 }
 
+export type TrailingVorCandidate = {
+  requested_name: string;
+  player_id: string;
+  player_name: string;
+  position: DraftPosition;
+  primary_team_2025: string | null;
+  games_played_2025: number;
+  season_ppr_2025: number;
+  season_ppg_2025: number;
+  position_rank_by_2025_season_ppr: number;
+  replacement_rank: number | null;
+  replacement_player: string | null;
+  replacement_season_ppr_2025: number | null;
+  replacement_season_ppg_2025: number | null;
+  trailing_vor_season_ppr: number | null;
+  ppg_delta_vs_replacement_context: number | null;
+  vor_unavailable_reason: 'position_has_no_starter_demand_in_this_league' | null;
+};
+
 export function calculateTrailingVor(
   artifact: TrailingProductionArtifact,
   replacementRanks: ReplacementRanks,
@@ -71,7 +91,7 @@ export function calculateTrailingVor(
   const rankedByPosition = {} as Record<DraftPosition, TrailingProductionPlayer[]>;
   const replacement = {} as Record<
     DraftPosition,
-    {
+    null | {
       rank: number;
       player_id: string;
       player_name: string;
@@ -86,6 +106,10 @@ export function calculateTrailingVor(
     const ranked = rankPosition(artifact.players, position);
     rankedByPosition[position] = ranked;
     const rank = replacementRanks[position];
+    if (rank === null) {
+      replacement[position] = null;
+      continue;
+    }
     const baseline = ranked[rank - 1];
     if (!baseline) {
       return {
@@ -115,29 +139,47 @@ export function calculateTrailingVor(
     }
   }
 
-  const candidateResults = requested.flatMap(({ raw, normalized }) => {
+  const candidateResults = requested.flatMap<TrailingVorCandidate>(({ raw, normalized }) => {
     const player = index.get(normalized);
     if (!player) return [];
     const ranked = rankedByPosition[player.position];
     const positionRank = ranked.findIndex((row) => row.player_id === player.player_id) + 1;
     const baseline = replacement[player.position];
+    const identity = {
+      requested_name: raw,
+      player_id: player.player_id,
+      player_name: player.player_name,
+      position: player.position,
+      primary_team_2025: player.primary_team,
+      games_played_2025: player.games_played,
+      season_ppr_2025: player.season_ppr,
+      season_ppg_2025: player.season_ppg,
+      position_rank_by_2025_season_ppr: positionRank,
+    };
+    if (!baseline) {
+      return [
+        {
+          ...identity,
+          replacement_rank: null,
+          replacement_player: null,
+          replacement_season_ppr_2025: null,
+          replacement_season_ppg_2025: null,
+          trailing_vor_season_ppr: null,
+          ppg_delta_vs_replacement_context: null,
+          vor_unavailable_reason: 'position_has_no_starter_demand_in_this_league',
+        },
+      ];
+    }
     return [
       {
-        requested_name: raw,
-        player_id: player.player_id,
-        player_name: player.player_name,
-        position: player.position,
-        primary_team_2025: player.primary_team,
-        games_played_2025: player.games_played,
-        season_ppr_2025: player.season_ppr,
-        season_ppg_2025: player.season_ppg,
-        position_rank_by_2025_season_ppr: positionRank,
+        ...identity,
         replacement_rank: baseline.rank,
         replacement_player: baseline.player_name,
         replacement_season_ppr_2025: baseline.season_ppr,
         replacement_season_ppg_2025: baseline.season_ppg,
         trailing_vor_season_ppr: round2(player.season_ppr - baseline.season_ppr),
         ppg_delta_vs_replacement_context: round2(player.season_ppg - baseline.season_ppg),
+        vor_unavailable_reason: null,
       },
     ];
   });

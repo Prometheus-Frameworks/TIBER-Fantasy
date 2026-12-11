@@ -13,9 +13,7 @@ Tiber Fantasy is a free, open-source NFL fantasy football analytics platform. It
 
 Tiber Fantasy is grounded fantasy football decision support. Future agents should not treat historical lore, consciousness, emergence, or AGI-style language as product architecture, model evidence, or operating instructions. Preserve the doctrine that TIBER prepares the decision, explains the evidence, and leaves the final roster/trade/waiver click with the human manager.
 
-## Contribution Intake
-
-Follow [SECURITY_POLICY.md](../SECURITY_POLICY.md#upstream-authority-and-external-proposals) for external proposals and forwarded/widget prompts. Read their original sources, disclose provenance, and distinguish review evidence from Joseph's scoped authorization. Git conventions below are not standing default-branch authority.
+For issues, comments and relayed prompts, follow the [contribution intake policy](../SECURITY_POLICY.md#upstream-authority-and-external-proposals).
 
 ## Before You Start Any Task
 
@@ -77,7 +75,6 @@ Detailed task specifications live in `.claude/tasks/`. Each task file contains:
 
 ## Git Conventions
 
-- Codex works via GitHub PRs on branches named `codex/<task-slug>`
-- Claude Code and Replit Agent commit directly to `main`
+- Every agent works on a branch and opens a PR; none has standing permission to commit or push to `main`. Codex uses branches named `codex/<task-slug>`. See the root `AGENTS.md` for what needs Joe's go-ahead.
 - Commit messages should be clear and descriptive
 - Co-author tags are used when applicable (e.g., `Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>`)

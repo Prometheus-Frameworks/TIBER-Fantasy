@@ -1,5 +1,4 @@
-import { readFile } from 'fs/promises';
-import { resolve } from 'path';
+import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
@@ -7,6 +6,7 @@ import { z } from 'zod';
 import {
   calculateReplacementGeometry,
   DEFAULT_REPLACEMENT_BUFFER,
+  FlexAllocationValidationError,
 } from './draftContextReplacementGeometry';
 import {
   calculateTrailingVor,
@@ -15,14 +15,24 @@ import {
   type TrailingProductionArtifact,
 } from './draftContextTrailingVor';
 import {
-  isExpectedTrailingProductionArtifact,
+  assessSnapshotFreshness,
+  loadAdpSnapshot,
+  type AdpPlayer,
+  STALE_AFTER_DAYS,
+} from './draftContextAdpSnapshot';
+import {
+  AmbiguousCandidateNamesError,
+  CandidateNamesValidationError,
+  loadTrailingProduction,
   selectAdpCandidates,
+  validateCandidateNames,
   unavailableInsufficientPopulation,
 } from './draftContextStdioLogic';
 
 const SERVER_NAME = 'tiber-draft-context';
+// server/mcp/<this file> -> repository root. Artifacts resolve from here, never from process.cwd().
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SERVER_VERSION = '0.2.0';
-const STALE_AFTER_DAYS = 3;
 const REPLACEMENT_GEOMETRY_REFERENCE = {
   repository: 'Prometheus-Frameworks/TIBER-Forecast',
   path: 'src/calculators/replacement/calculateReplacementBaselines.ts',
@@ -35,59 +45,18 @@ const TRAILING_VOR_METHOD_REFERENCE = {
     'trailing-season fantasy points as the base metric, VOR against league-specific replacement, operator context layered on top',
 } as const;
 
-const SNAPSHOTS: Record<string, string> = {
-  'ppr:10': 'data/adp/adp_snapshot_latest_ppr_10tm.json',
-  'ppr:12': 'data/adp/adp_snapshot_latest_ppr_12tm.json',
-  'half-ppr:10': 'data/adp/adp_snapshot_latest_half-ppr_10tm.json',
-};
-
-type AdpPlayer = {
-  name: string;
-  position: string;
-  team: string;
-  adp: number;
-  adp_formatted?: string;
-  times_drafted?: number;
-  high?: number;
-  low?: number;
-  stdev?: number;
-  bye?: number;
-};
-
-type AdpSnapshot = {
-  schema_version: string;
-  source: { name: string; url: string; fetched_at: string };
-  params: { format: string; teams: number; year: number };
-  ffc_meta?: Record<string, unknown>;
-  player_count: number;
-  players: AdpPlayer[];
-};
-
-function ageDays(iso: string): number {
-  const ms = Date.now() - Date.parse(iso);
-  return Math.max(0, Math.floor(ms / 86_400_000));
+function invalidCandidateNames(error: CandidateNamesValidationError, requested: Record<string, unknown>) {
+  return structuredError({
+    status: 'invalid_candidate_names',
+    reason: error.message,
+    invalid_names: error.invalidNames,
+    requested,
+  });
 }
 
-async function loadSnapshot(format: string, teams: number): Promise<{ path: string; snapshot: AdpSnapshot } | null> {
-  const path = SNAPSHOTS[`${format}:${teams}`];
-  if (!path) return null;
-  const text = await readFile(resolve(process.cwd(), path), 'utf8');
-  return { path, snapshot: JSON.parse(text) as AdpSnapshot };
-}
-
-async function loadTrailingProduction(): Promise<{ path: string; artifact: TrailingProductionArtifact } | null> {
-  const path = TRAILING_PRODUCTION_CACHE_PATH;
-  try {
-    const text = await readFile(resolve(process.cwd(), path), 'utf8');
-    const artifact: unknown = JSON.parse(text);
-    if (!isExpectedTrailingProductionArtifact(artifact)) {
-      throw new Error('local trailing-production cache failed shape/authority validation');
-    }
-    return { path, artifact };
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
-    throw error;
-  }
+// Input/artifact validation failures: structured JSON body, flagged as a tool error.
+function structuredError(payload: Record<string, unknown>) {
+  return { content: [{ type: 'text' as const, text: JSON.stringify(payload, null, 2) }], isError: true };
 }
 
 export function buildDraftContextMcpServer(): McpServer {
@@ -120,35 +89,29 @@ export function buildDraftContextMcpServer(): McpServer {
       },
     },
     async ({ format, teams, candidateNames, limit = 50 }) => {
-      const loaded = await loadSnapshot(format, teams);
-      if (!loaded) {
-        const supported = Object.keys(SNAPSHOTS).map((key) => {
-          const [supportedFormat, supportedTeams] = key.split(':');
-          return { format: supportedFormat, teams: Number(supportedTeams) };
-        });
-        return {
-          content: [
-            {
-              type: 'text' as const,
-              text: JSON.stringify(
-                {
-                  status: 'unsupported_configuration',
-                  requested: { format, teams },
-                  supported,
-                  substitution_performed: false,
-                },
-                null,
-                2,
-              ),
-            },
-          ],
-          isError: false,
-        };
+      const loaded = await loadAdpSnapshot(format, teams, REPO_ROOT);
+      if (loaded.status === 'unsupported_configuration') {
+        return { content: [{ type: 'text' as const, text: JSON.stringify(loaded, null, 2) }], isError: false };
       }
+      if (loaded.status !== 'ok') return structuredError(loaded);
 
       const { path, snapshot } = loaded;
-      const daysOld = ageDays(snapshot.source.fetched_at);
-      const selection = selectAdpCandidates(snapshot.players, candidateNames, limit);
+      const freshness = assessSnapshotFreshness(snapshot.source.fetched_at);
+      let selection: ReturnType<typeof selectAdpCandidates<AdpPlayer>>;
+      try {
+        selection = selectAdpCandidates(snapshot.players, candidateNames, limit);
+      } catch (error) {
+        if (error instanceof AmbiguousCandidateNamesError) {
+          return structuredError({
+            status: 'ambiguous_candidate_names',
+            reason: error.message,
+            ambiguous_candidates: error.matches,
+            requested: { format, teams },
+          });
+        }
+        if (!(error instanceof CandidateNamesValidationError)) throw error;
+        return invalidCandidateNames(error, { format, teams });
+      }
       const players = selection.players.map((player) => ({
         name: player.name,
         position: player.position,
@@ -171,14 +134,18 @@ export function buildDraftContextMcpServer(): McpServer {
         schema_version: snapshot.schema_version,
         source_url_recorded_in_artifact: snapshot.source.url,
         fetched_at: snapshot.source.fetched_at,
-        age_days: daysOld,
-        freshness: daysOld > STALE_AFTER_DAYS ? 'stale' : 'current_within_pilot_threshold',
+        age_days: freshness.age_days,
+        freshness: freshness.freshness,
+        freshness_reason: freshness.freshness_reason,
         stale_after_days: STALE_AFTER_DAYS,
         requested: { format, teams },
         artifact_params: snapshot.params,
         ffc_meta: snapshot.ffc_meta ?? null,
         player_count_in_artifact: snapshot.player_count,
         returned_player_count: players.length,
+        matched_player_count: selection.totalMatched,
+        truncated_by_limit: selection.truncated,
+        limit,
         players,
         unmatched_candidates: selection.unmatchedCandidates,
         disclosures: [
@@ -250,18 +217,37 @@ export function buildDraftContextMcpServer(): McpServer {
         };
       }
 
-      const geometry = calculateReplacementGeometry(
-        teams,
-        starters,
-        flexAllocation,
-        replacementBuffer ?? DEFAULT_REPLACEMENT_BUFFER,
-      );
+      try {
+        validateCandidateNames(candidateNames);
+      } catch (error) {
+        if (!(error instanceof CandidateNamesValidationError)) throw error;
+        return invalidCandidateNames(error, { teams, scoring: normalizedScoring });
+      }
+
+      let geometry: ReturnType<typeof calculateReplacementGeometry>;
+      try {
+        geometry = calculateReplacementGeometry(
+          teams,
+          starters,
+          flexAllocation,
+          replacementBuffer ?? DEFAULT_REPLACEMENT_BUFFER,
+        );
+      } catch (error) {
+        if (!(error instanceof FlexAllocationValidationError)) throw error;
+        return structuredError({
+          status: 'invalid_flex_allocation',
+          reason: error.message,
+          received_flex_allocation: error.received,
+          substitution_performed: false,
+          numeric_vor_available: false,
+        });
+      }
       const replacementRanks = geometry.replacementRank as ReplacementRanks;
 
       let trailingProduction: Awaited<ReturnType<typeof loadTrailingProduction>> = null;
       let cacheError: string | null = null;
       try {
-        trailingProduction = await loadTrailingProduction();
+        trailingProduction = await loadTrailingProduction(REPO_ROOT);
       } catch (error) {
         cacheError = error instanceof Error ? error.message : String(error);
       }
@@ -330,7 +316,7 @@ export function buildDraftContextMcpServer(): McpServer {
                 geometry: {
                   flex_slots_league_wide: geometry.flexSlots,
                   flex_allocation: geometry.flexAllocation,
-                  flex_allocation_source: flexAllocation ? 'caller_supplied_normalized' : 'forecast_default_35_50_15',
+                  flex_allocation_source: geometry.flexAllocationSource,
                   starter_demand: geometry.starterDemand,
                   replacement_buffer: geometry.replacementBuffer,
                   replacement_rank: geometry.replacementRank,

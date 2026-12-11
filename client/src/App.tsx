@@ -1,5 +1,5 @@
 import { Switch, Route, useLocation, Redirect } from "wouter";
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -52,18 +52,22 @@ import RookieBoard from "@/pages/RookieBoard";
 import TiberClawPage from "@/pages/TiberClawPage";
 import NotFound from "@/pages/not-found";
 
-type RuntimeProfile = "full" | "public-draft-review";
+// Experimental prototype (#434). Lazy so it adds nothing to the default bundle, registered
+// only in the full profile below, and deliberately absent from navigation.
+const ArchitectureLab = lazy(() => import("@/pages/architectureLab/ArchitectureLab"));
+
+type RuntimeProfile = "full" | "public-draft-review" | "team-auth";
 
 function Router({ runtimeProfile }: { runtimeProfile: RuntimeProfile }) {
-  if (runtimeProfile === "public-draft-review") {
+  if (runtimeProfile === "public-draft-review" || runtimeProfile === "team-auth") {
     return (
       <Switch>
         <Route>
           {() => (
             <TiberLayout publicDraftReviewOnly>
               <Switch>
-                <Route path="/team" component={TiberDraftReview} />
-                <Route path="/draft-review" component={TiberDraftReview} />
+                <Route path="/team">{() => <TiberDraftReview authEnabled={runtimeProfile === 'team-auth'} />}</Route>
+                <Route path="/draft-review">{() => <TiberDraftReview authEnabled={runtimeProfile === 'team-auth'} />}</Route>
                 <Route>{() => <Redirect to={`/team${window.location.search}`} />}</Route>
               </Switch>
             </TiberLayout>
@@ -82,8 +86,8 @@ function Router({ runtimeProfile }: { runtimeProfile: RuntimeProfile }) {
             <Switch>
               <Route path="/management" component={TiberManagementDashboard} />
               <Route path="/team-management" component={TiberManagementDashboard} />
-              <Route path="/team" component={TiberDraftReview} />
-              <Route path="/draft-review" component={TiberDraftReview} />
+              <Route path="/team">{() => <TiberDraftReview />}</Route>
+              <Route path="/draft-review">{() => <TiberDraftReview />}</Route>
               {/*
                 Observatory surface (user-facing name). The implementation component is
                 still named `StressLab` (legacy/internal name retained — see the naming
@@ -130,6 +134,13 @@ function Router({ runtimeProfile }: { runtimeProfile: RuntimeProfile }) {
               </Route>
               <Route path="/x-intel" component={XIntelligence} />
               <Route path="/architecture" component={Architecture} />
+              <Route path="/architecture-lab">
+                {() => (
+                  <Suspense fallback={<main className="tiber-main" aria-busy="true">Loading Architecture Lab…</main>}>
+                    <ArchitectureLab />
+                  </Suspense>
+                )}
+              </Route>
               <Route path="/metrics-dictionary" component={MetricsDictionary} />
               <Route path="/forge-workbench" component={ForgeWorkbench} />
               <Route path="/fantasy-lab" component={FantasyLab} />
@@ -173,7 +184,7 @@ function AppContent() {
       .then(async (response) => {
         if (!response.ok) throw new Error(`runtime profile returned ${response.status}`);
         const body = await response.json() as { profile?: unknown };
-        if (body.profile !== "full" && body.profile !== "public-draft-review") {
+        if (body.profile !== "full" && body.profile !== "public-draft-review" && body.profile !== "team-auth") {
           throw new Error("runtime profile response was invalid");
         }
         if (active) setRuntimeProfile(body.profile);

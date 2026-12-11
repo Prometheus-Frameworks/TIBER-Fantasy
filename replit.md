@@ -60,6 +60,7 @@ TIBER Management Dashboard is now the first product-shell step toward “sync my
 - **LLM Gateway (`server/llm/`)**: A provider-agnostic `callLLM()` entry point with fallback across OpenRouter, OpenAI, Anthropic, and Google Gemini, supporting 9 task types. Includes an X Intelligence Scanner (`server/services/xIntelligenceScanner.ts`) for Grok-powered X/Twitter analysis.
 
 **Deployment Architecture:**
+- **Team Auth v0 foundation (#374)**: Explicit `team-auth` profile adds an isolated Google identity/session and confirmed Sleeper-link API; public Team/compiler stays session-independent. The default/full and public profiles do not mount auth. Four new table declarations live in `shared/teamAuth.ts`, outside the legacy Drizzle input; no migration, provider configuration or Account UI is activated. Dedicated auth database/role, staging provider, mobile UI and real PostgreSQL validation remain later gates. Required private environment names and exact boundaries are in `server/modules/teamAuth/MODULE.md`.
 - **Target**: Autoscale (Cloud Run) for stateless REST API, with persistent state in PostgreSQL.
 - **Build Process**: `sh build.sh` compiles frontend via `vite build` and bundles server via esbuild.
 - **Runtime**: `node dist/index.mjs` for faster startup.
@@ -105,6 +106,9 @@ The public Team study supports an optional third player, a bounded one-to-three-
 - Offline builder validates scope, exact identity delta and source/proposal/baseline pins with explicit fail-closed exceptions. Old preparation authority and later consumer authorization (#372 comment 5627769635) remain separate provenance; production authority is not inferred.
 - Regenerated 106062-byte artifact and runtime content pin. Validation: 11 Python tests normal/optimized, deterministic replay,54 Jest tests/seven suites; unchanged 72 profiles invariant checked. Build/review/isolated preview receipts follow on PR. No Data edits, #269 changes, merge or production release.
 
+### Team Account and league navigation (#375)
+The `team-auth` shell now includes explicit Google sign-in and Sleeper link preview/confirmation, unlink and all-session logout. My Leagues derives its account only from the validated server session/link. Public Team also supports request-time Sleeper username/season league lookup, retaining the list in tab memory for quick switching. Both paths fetch membership only for the selected league and load the exact observed roster. Old studies are cleared through the existing navigation guard; no private account data enters public agent packets. Real login remains unavailable until the isolated auth database and Google configuration are activated and accepted. See `server/modules/teamAuth/MODULE.md`.
+
 ### Team historical evidence expansion — 2026-09-13, local preparation
 Nineteen reviewed Data identities extend Team's pinned 2025 bundle from 75 to 94
 profiles, retaining every old profile, historical source teams and identity
@@ -124,3 +128,52 @@ Team's historical evidence consumer pins a separate Data #272 promotion receipt 
 
 ### Weekly evidence preparation (2026-09-14)
 The read-only `/api/draft-review/weekly` preparation endpoint remains unavailable. Its offline candidate adapter and exploratory scoring/bucket policy are documented in `server/modules/externalModels/weeklyBoxscore/MODULE.md`. No weekly data admission, scheduler or UI activation is included; historical Team evidence remains unchanged.
+
+### Team waiver context (2026-09-16)
+Team roster handoffs include observed Sleeper waiver settings and labeled budget derivation. A read-only candidate check reuses complete league membership and the cached NFL directory; managers may attach up to five QB/RB/WR/TE candidates to Copy agent context. Unknown claim eligibility/timing and separate observation clocks remain explicit. See server/modules/draftReview/MODULE.md.
+
+### Team waiver comparison (2026-09-19, draft #404 implementation)
+Checked waiver shortlist candidates can be compared as a pair using admitted historical evidence and shared comparison tables. A dedicated discussion action copies only that pair plus roster context and observation clocks; missing history and unavailable Forecast remain explicit. See `docs/audits/team-waiver-comparison-2026-09-19.md`. Deployment and phone acceptance are pending.
+
+### Team historical Data workspace — 2026-09-22
+Team now includes an on-demand 2025 Data workspace with admitted-cohort search, historical-position filtering, selectable raw metrics, deterministic sorting and up to four-player comparisons. `/api/draft-review/data` reuses the pinned historical adapter and existing cached Sleeper name directory; historical evidence and directory/roster clocks remain separate. The investigation handoff preserves provenance and does not infer manager preference or authorize transactions. See `docs/audits/team-historical-data-v0-2026-09-22.md` for validation and release limits.
+
+## October 11 — #383 local league MCP candidate
+A dedicated source-disabled-by-default stdio league reader is prepared separately from the weekly Watson evidence adapter. See `docs/mcp/league-reader-local-v0.md`. Remote hosting/auth and consumer activation remain pending; no saved classifications or producer expansion.
+
+## October 15 — personal league MCP follow-up
+Two personal tools add configured-account league discovery and a single lineup,
+scoring, bye and candidate-availability read. Reuses Team membership, roster and
+waiver services. A dedicated owner-private Sites Worker supplies stateless MCP
+with managed platform OAuth; Railway/DB and the source-disabled stdio default are
+unchanged. See `docs/mcp/league-reader-hosted-v1.md` for source/transport bounds,
+configuration, deployment and acceptance boundaries.
+
+
+### Frozen private ROP MCP reader — October 22, 2026 candidate
+The adapter merged into the #422 integration branch via #424 adds a separately dispatched, GSIS-only frozen
+ROP history read. Public/default builds retain null private input; owner-only
+preparation/builds verify immutable W1–5 release v2 bytes outside Git/CI, and
+`TIBER_ROP_SOURCE=private-frozen-w01-w05-v2` separately enables the private build.
+Returned rows, state bindings, observed zeros and missing coverage remain
+unchanged. No name lookup, Sleeper join, production publication or producer run.
+See `server/modules/roleEvidence/MODULE.md` and the October 22 review packet.
+
+### Schedule-only ROS schedule strength — October 22, 2026 candidate (#423)
+The MCP operation merged into the #422 integration branch via #425 returns verified NFL
+opponents, byes and explicit calendar windows (next3 = decision week through +2;
+ROS/playoffs need an explicit league final week) with source hash, separate clocks,
+verified league playoff start/scoring as context and named missing witnesses.
+Defensive ratings remain null; no legacy SOS, database or ROP input is used.
+See `docs/mcp/league-reader-hosted-v1.md`; #422 has since merged into main,
+but the newer readers are not hosted or accepted through the installed connector.
+
+## Public League Context Slice 1 — October 28, 2026
+
+`server/modules/publicLeagueMcp/` provides six strict, anonymous, read-only
+in-process contracts with explicitly injected sources. It shares the neutral
+`leagueMcp/lineupContext.ts` compiler with the preserved private wrapper, and adds
+public current-season/week gates, independent roster-census membership and bounded
+reference freshness. No public endpoint, source activation, persistent cache,
+global governor or client acceptance is implemented. See that module's `MODULE.md`
+and `docs/reviews/public-mcp-slice-1-2026-10-28.md`.

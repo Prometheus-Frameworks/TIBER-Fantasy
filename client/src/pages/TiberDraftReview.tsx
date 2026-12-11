@@ -1,5 +1,9 @@
+import { DraftReviewData } from '@/components/draftReview/DraftReviewData';
+import DraftReviewWaivers from '@/components/draftReview/DraftReviewWaivers';
+import type { WaiverSettings, WaiverAttachment } from '@shared/teamWaiverContext';
 import DraftReviewEvidenceStudy from '@/components/draftReview/DraftReviewEvidenceStudy';
 import DraftReviewTeExplorer from '@/components/draftReview/DraftReviewTeExplorer';
+import TeamLeagueSwitcher from '@/components/draftReview/TeamLeagueSwitcher';
 import type { HistoricalEvidence } from '@shared/draftReviewEvidence';
 import { draftReviewAgentPacket, draftReviewComparisonPacket, reviewScope, type StudyAttachment } from '@shared/draftReviewStudy';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -29,6 +33,7 @@ type DraftPick = {
 };
 
 export type DraftReview = {
+  waiver_context?: WaiverSettings;
   historical_evidence?: HistoricalEvidence;
   schema_version: string;
   generated_at: string;
@@ -164,7 +169,7 @@ function positionSort(a: ReviewPlayer, b: ReviewPlayer) {
   return (aIndex < 0 ? 99 : aIndex) - (bIndex < 0 ? 99 : bIndex) || a.name.localeCompare(b.name);
 }
 
-export default function TiberDraftReview() {
+export default function TiberDraftReview({ authEnabled = false }: { authEnabled?: boolean } = {}) {
   const search = useSearch();
   const query = new URLSearchParams(search);
   const initialInput = query.get('sleeper_input') ?? query.get('sleeper_url') ?? '';
@@ -177,6 +182,7 @@ export default function TiberDraftReview() {
   const [discussionError, setDiscussionError] = useState('');
   const [study, setStudy] = useState<StudyAttachment | null>(null);
   const [copyError, setCopyError] = useState('');
+  const [waivers, setWaivers] = useState<WaiverAttachment | null>(null);
   const requestSequence = useRef(0);
   const copySequence = useRef(0);
   const handledSearch = useRef<string | null>(null);
@@ -189,6 +195,10 @@ export default function TiberDraftReview() {
     setCopyError('');
   }, []);
 
+  const updateWaivers = useCallback((next: WaiverAttachment | null) => {
+    ++copySequence.current; setWaivers(next); setCopied(null); setCopyError(''); setDiscussionError('');
+  }, []);
+
   function mayDiscardStudy() {
     const context = study?.operator_context;
     return !(context?.note || context?.preferred_player_id || study?.hypothetical_roster)
@@ -196,12 +206,13 @@ export default function TiberDraftReview() {
   }
 
   function navigateInput(value: string) {
-    if (!mayDiscardStudy()) return;
+    if (!mayDiscardStudy()) return false;
     const next = new URL(window.location.href);
     next.search = '';
     if (value.trim()) next.searchParams.set('sleeper_input', value.trim());
     if (next.search === window.location.search) void resolveInput(value);
     else window.history.pushState({}, '', next);
+    return true;
   }
 
   async function loadReview(url: string) {
@@ -212,6 +223,7 @@ export default function TiberDraftReview() {
     setError('');
     setReview(null);
     setStudy(null);
+    setWaivers(null);
     setCopied(null);
     setDiscussionError('');
     setCopyError('');
@@ -245,6 +257,7 @@ export default function TiberDraftReview() {
     setError('');
     setReview(null);
     setStudy(null);
+    setWaivers(null);
     setCopied(null);
     setDiscussionError('');
     setCopyError('');
@@ -278,6 +291,7 @@ export default function TiberDraftReview() {
       ++requestSequence.current;
       setReview(null);
       setStudy(null);
+    setWaivers(null);
       setTeamSelection(null);
       setLoading(false);
       setError('');
@@ -307,7 +321,7 @@ export default function TiberDraftReview() {
     try {
       const link = new URL('/team', window.location.origin);
       link.searchParams.set('sleeper_url', review.input.canonicalUrl);
-      await navigator.clipboard.writeText(kind === 'link' ? link.href : JSON.stringify(kind === 'comparison' ? draftReviewComparisonPacket(review, study) : draftReviewAgentPacket(review, study), null, 2));
+      await navigator.clipboard.writeText(kind === 'link' ? link.href : JSON.stringify(kind === 'comparison' ? draftReviewComparisonPacket(review, study, waivers) : draftReviewAgentPacket(review, study, waivers), null, 2));
       if (requestId !== requestSequence.current || copyId !== copySequence.current) return;
       setCopyError('');
       setDiscussionError('');
@@ -330,6 +344,8 @@ export default function TiberDraftReview() {
           Read your roster, compare players and bring the context to your agent.
           Start with a public Sleeper league, draft or roster link—or a league ID.
         </p>
+
+        <TeamLeagueSwitcher authEnabled={authEnabled} currentLeagueId={review?.input.leagueId} navigationKey={search} onSelect={navigateInput} />
 
         <form className="drp-input-row" onSubmit={(event) => { event.preventDefault(); navigateInput(sleeperInput); }}>
           <label className="sr-only" htmlFor="sleeper-roster-url">Sleeper link or league ID</label>
@@ -491,8 +507,11 @@ export default function TiberDraftReview() {
             </div>
           </section>
 
+          <DraftReviewData key={`data:${reviewScope(review)}`} review={review} />
+
           <DraftReviewEvidenceStudy key={reviewScope(review)} review={review} onChange={updateStudy} onDiscuss={() => void copyContext('comparison')} discussionStatus={copied === 'comparison' ? 'Comparison context copied' : ''} discussionError={discussionError} />
 
+          <DraftReviewWaivers key={`waivers:${reviewScope(review)}`} review={review} onChange={updateWaivers} />
           <DraftReviewTeExplorer key={`te:${reviewScope(review)}`} review={review} />
 
           {review.observed.draft.status === 'available' ? (
