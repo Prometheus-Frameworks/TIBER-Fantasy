@@ -5465,47 +5465,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/power/health', async (req: Request, res: Response) => {
-    try {
-      const stats = await db.execute(sql`
-        SELECT 
-          COUNT(*) as total_players,
-          COUNT(DISTINCT season) as seasons,
-          MAX(last_update) as last_update
-        FROM player_week_facts
-      `);
-      
-      const rankStats = await db.execute(sql`
-        SELECT 
-          COUNT(*) as total_ranks,
-          COUNT(DISTINCT ranking_type) as ranking_types
-        FROM power_ranks
-      `);
-      
-      res.json({
-        status: 'healthy',
-        service: 'otc_power_database',
-        data_source: 'live_database',
-        stats: {
-          total_players: (stats as any)[0]?.total_players || 0,
-          total_ranks: (rankStats as any)[0]?.total_ranks || 0,
-          seasons: (stats as any)[0]?.seasons || 0,
-          ranking_types: (rankStats as any)[0]?.ranking_types || 0,
-          last_update: (stats as any)[0]?.last_update
-        },
-        timestamp: new Date().toISOString()
-      });
-      
-    } catch (error) {
-      console.error('Power rankings health error:', error);
-      res.status(500).json({ 
-        status: 'unhealthy', 
-        error: 'Database connection failed',
-        timestamp: new Date().toISOString() 
-      });
-    }
-  });
-
   // ===== FPG-CENTRIC POWER RANKINGS =====
   // Phase 1 cleanup: otc-power module removed (LEGACY_UNUSED)
   // These endpoints now return deprecation notices - use FORGE rankings instead

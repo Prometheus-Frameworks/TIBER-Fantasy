@@ -1947,3 +1947,7 @@ Rejected malformed Sleeper directory containers at the shared cache boundary and
 ### 2026-11-29 — Private Week 11 release record
 
 Reconciled the ROP and Teamstate status entries with the reviewed private delivery. Checked coverage and published hashes against the retained archive and verified the links from TIBER Now. The [release note](../../docs/reviews/rop-tts-private-week11-2026-11-29.md) identifies the retrospective scope and records the independent replay and readback.
+
+### 2026-12-07 — Power health route cleanup
+
+Removed the duplicate registration in `server/routes.ts`. Verified route order, both HTTP response paths against temporary PostgreSQL, and the application build. See the shared context log for the existing count discrepancy.
