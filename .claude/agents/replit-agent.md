@@ -2,7 +2,7 @@
 
 Agent: Replit Agent (Claude Opus 4.6)
 Platform: Replit Agent Panel (in-browser)
-Workflow: Direct commits to `main`, interactive development with user, end-to-end feature building
+Workflow: Build features interactively with the user on a non-default branch and open a PR. Follow [the root agent instructions](../../AGENTS.md) for authority and review.
 
 ---
 

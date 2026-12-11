@@ -39,7 +39,7 @@ Users make fantasy decisions from what this app shows.
 - Don't silently normalize or reshape upstream values. When the contract does require it (for example `0-1` vs `0-100`), document and test the conversion.
 - Keep promoted-lane semantics and readiness gating intact.
 
-Fantasy Points Data is not a source for this repo. Joe's permission from Fantasy Points covers his own manual research only, so nothing here logs into it, pulls from it or stores its data. See TIBER-Ops `runbooks/fantasy-points-data-suite.md`.
+Keep Fantasy Points Data out of this product, its ingestion pipelines and its models. Joe has authorized the Harrison Wallace III study only. He can manually select observations for private AI-assisted interpretation. Only Joe accesses the Data Suite. Follow the [TIBER-Ops runbook](https://github.com/Prometheus-Frameworks/TIBER-Ops/blob/main/runbooks/fantasy-points-data-suite.md) for the study's citation and licensing conditions.
 
 ## Where changes go wrong
 
@@ -53,7 +53,7 @@ Fantasy Points Data is not a source for this repo. Joe's permission from Fantasy
 
 Scripts are in `package.json` (there is no `lint` script, though the README mentions one). Read a script before running it, since some write to a database or call external services, and run `db:*` commands only against a database the task names.
 
-Run the checks that cover your change and list each command with its real result in the PR. CI doesn't run `npm run test` or `npm run typecheck`, and both have long-standing unrelated failures, so don't assume green. FORGE changes run `npm run test:forge`, plus the `forge:parity` scripts when comparison paths change.
+Run the checks that cover your change and list each command with its real result in the PR. CI doesn't run `npm run test` or `npm run typecheck`. Historical failures in both commands have been recorded. Run the relevant checks to establish their current status. FORGE changes run `npm run test:forge`, plus the `forge:parity` scripts when comparison paths change.
 
 ## PR notes
 

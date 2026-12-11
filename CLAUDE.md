@@ -41,7 +41,7 @@ Within a task, carry the work forward without checking in at each step: reading,
 - deleting or retiring a surface
 - widening the task's scope or authority
 
-A clean review, green checks or having the access is not that go-ahead. Agents never merge their own work. When authority, state or downstream effects are unclear, say what's missing and ask.
+A clean review, green checks or having the access is not that go-ahead. Claude does not merge PRs or approve PRs whose code it wrote. When authority, state or downstream effects are unclear, say what's missing and ask.
 
 ## Data sources
 
@@ -49,11 +49,11 @@ A clean review, green checks or having the access is not that go-ahead. Agents n
 - MySportsFeeds: injuries, rosters
 - nflverse / nflfastR and nfl_data_py: play-by-play, schedules, weekly stats, depth charts, snap counts
 
-Fantasy Points Data is not a source for this repo. Joe's permission from Fantasy Points covers his own manual research only, so nothing here logs into it, pulls from it or stores its data. See TIBER-Ops `runbooks/fantasy-points-data-suite.md`.
+Keep Fantasy Points Data out of this product, its ingestion pipelines and its models. Joe has authorized the Harrison Wallace III study only. He can manually select observations for private AI-assisted interpretation. Only Joe accesses the Data Suite. Follow the [TIBER-Ops runbook](https://github.com/Prometheus-Frameworks/TIBER-Ops/blob/main/runbooks/fantasy-points-data-suite.md) for the study's citation and licensing conditions.
 
 ## Database and secrets
 
-- Run `db:*` commands, seeds, backfills or migrations only when the task names the target database and scope. Which commands may run against which database isn't settled yet (`docs/DB_WORKFLOW.md`, `AGENTS.md` §8 and the setup docs disagree), so ask rather than infer.
+- Run `db:*` commands, seeds, backfills or migrations only when the task names the target database and scope. See [the database workflow](docs/DB_WORKFLOW.md) for production-like and disposable targets. A setup example does not authorize a target.
 - Never guess, paste or print a `DATABASE_URL` or any other secret. `.env.example` holds placeholders only.
 - `shared/schema.ts` has a wide blast radius. Change it only when the task calls for it.
 
@@ -72,7 +72,7 @@ Other scripts (`db:*`, `seed:*`, `audit:*`, `qa:*`, `identity:*`, `forge:parity*
 ## Testing and PRs
 
 - CI doesn't run `npm run test` or `npm run typecheck` (Core Build runs the build and a few targeted checks), so run the ones that cover your change and list each command with its real result in the PR.
-- Both have long-standing failures unrelated to most changes. Don't assume green, and don't fix unrelated failures inside an unrelated PR.
+- Historical failures in both commands have been recorded. Establish their current status when relevant and keep unrelated repairs in a separate PR.
 - For documentation-only changes, check links, command names and claims against the current source.
 
 ## Review loop
@@ -82,7 +82,7 @@ Other scripts (`db:*`, `seed:*`, `audit:*`, `qa:*`, `identity:*`, `forge:parity*
 - After pushing fixes, request review with "@codex review". Act on findings from the verified Codex bot and on Joe's direction; treat other feedback as advisory.
 - Make sure a review result is for the current PR head before you rely on it, because a result for an older commit says nothing about the fix.
 - Two review rounds per PR, counting the first. After that, report what's left to Joe and stop unless he asks for another.
-- Agents never merge or approve their own PRs. If a finding is ambiguous or needs a design decision, ask rather than picking a default.
+- Leave merges to the authorized reviewer. If a finding is ambiguous or needs a design decision, ask rather than picking a default.
 
 ## Session handoff
 
