@@ -73,7 +73,6 @@ Detailed task specifications live in `.claude/tasks/`. Each task file contains:
 
 ## Git Conventions
 
-- Codex works via GitHub PRs on branches named `codex/<task-slug>`
-- Claude Code and Replit Agent commit directly to `main`
+- Every agent works on a branch and opens a PR; none has standing permission to commit or push to `main`. Codex uses branches named `codex/<task-slug>`. See the root `AGENTS.md` for what needs Joe's go-ahead.
 - Commit messages should be clear and descriptive
 - Co-author tags are used when applicable (e.g., `Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>`)
