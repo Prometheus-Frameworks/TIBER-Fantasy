@@ -7,6 +7,13 @@ Workflow: Creates PRs on GitHub, merged by Architect J after review
 
 ---
 
+### 2026-12-11 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
+- **Summary:** Reconciled the December 11 source, licensing, research and operations record while preserving the boundaries between merged documentation/source, an active finite schedule, a contextual amendment, a game observation and a deployed/live capability.
+- **Coverage:** All 14 repository metadata/default-branch/README checks succeeded. Seven default-branch pins advanced through documented merges; every default remains `main`, every companion link remains present and FORGE remains archived.
+- **Material changes:** The exact Week 14 availability worker is active and its first MIN–NE fallback succeeded after an opening delay; Research #144 reached `5eb891d5` with an unfrozen $50,000 Week 14 candidate; licensing/data-rights merges clarify MIT source availability and the Wallace-only Fantasy Points exception; Jacksonville and Flowers updates are context, not new games.
+- **Handoff:** Reused draft PR #439 after integrating current Fantasy `main`. Maintainer review/merge remains the publication gate; no contributor messages, review requests, deployment controls, provider settings, model activations or lineup actions were performed.
+
 ### 2026-12-10 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Summary:** Rechecked all upstream repositories and advanced the DFS status to its December 10 Thursday practice/injury hold while preserving the boundaries between context, a game observation, a frozen candidate, entry, merge and activation.
