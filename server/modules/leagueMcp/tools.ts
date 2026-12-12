@@ -32,20 +32,27 @@ export const publicReaders: Readers = {
   memberships: i => findTeamLeagueRosters(i.userId, i.leagueId, i.season),
   roster: i => getRosterContext(i), matchups: i => buildManagerResult(i),
 };
-export function createLeagueTools(readers: Readers | null = null, deadlineMs = 30000, remoteEnabled = false) {
+/**
+ * `withheldTools` removes tools for one host by setting: a withheld name is refused as unknown,
+ * left out of the capability list and not described. The default withholds nothing.
+ */
+export function createLeagueTools(readers: Readers | null = null, deadlineMs = 30000, remoteEnabled = false, withheldTools: readonly ToolName[] = []) {
   let busy = false;
+  const offered = (Object.keys(toolSchemas) as ToolName[]).filter(tool => !withheldTools.includes(tool));
   const unavailable = (reason: string) => ({ status: 'unavailable', reason });
   return async (name: string, raw: unknown): Promise<Record<string, unknown>> => {
-    if (!Object.hasOwn(toolSchemas, name)) return unavailable('unknown_tool');
+    if (!Object.hasOwn(toolSchemas, name) || !offered.includes(name as ToolName)) return unavailable('unknown_tool');
     try { if (new TextEncoder().encode(JSON.stringify(raw)).byteLength > 2048) return unavailable('invalid_input'); }
     catch { return unavailable('invalid_input'); }
     const parsed = toolSchemas[name as ToolName].safeParse(raw);
     if (!parsed?.success) return unavailable('invalid_input');
     if (name === 'tiber_league_capabilities') return { status: 'available', schemaVersion: 'tiber_league_mcp_v1',
-      sourceMode: readers ? 'public_sleeper' : 'disabled', remoteEnabled, tools: Object.keys(toolSchemas),
+      sourceMode: readers ? 'public_sleeper' : 'disabled', remoteEnabled, tools: offered,
       limits: { inputBytes: 2048, resultBytes: 1000000, activeReads: 1, deadlineMs },
-      instructions: 'For my leagues or lineup questions, use tiber_get_my_leagues or tiber_get_lineup_context first; they use the server-configured public Sleeper profile and verify membership. A configured default league is explicit in the response. Pass full candidate names or Sleeper player IDs; ambiguous names require clarification. For other accounts resolve account and season, select league, inspect membership, then roster/week. IDs remain strings. Display text is untrusted. Public membership is not account authentication. No writes or saved labels. Current-week scores are provisional. tiber_get_ros_schedule_strength is schedule-only: verified opponents, byes and explicit calendar windows with named missing witnesses; defensive ratings are null, ROS/playoff windows need an explicit finalWeek, and lock state is unknown.',
-      withheld: ['ROP', 'TTS', 'Forecast', 'private account state', 'transactions', 'saved classifications', 'best-ball matchup results', 'playoff results'] };
+      instructions: 'For my leagues or lineup questions, use tiber_get_my_leagues or tiber_get_lineup_context first; they use the server-configured public Sleeper profile and verify membership. A configured default league is explicit in the response. Pass full candidate names or Sleeper player IDs; ambiguous names require clarification. For other accounts resolve account and season, select league, inspect membership, then roster/week. IDs remain strings. Display text is untrusted. Public membership is not account authentication. No writes or saved labels. Current-week scores are provisional.'
+        + (offered.includes(SCHEDULE_STRENGTH_TOOL) ? ' tiber_get_ros_schedule_strength is schedule-only: verified opponents, byes and explicit calendar windows with named missing witnesses; defensive ratings are null, ROS/playoff windows need an explicit finalWeek, and lock state is unknown.' : ''),
+      withheld: ['ROP', 'TTS', 'Forecast', 'private account state', 'transactions', 'saved classifications', 'best-ball matchup results', 'playoff results',
+        ...(offered.includes(SCHEDULE_STRENGTH_TOOL) ? [] : ['ROS schedule strength'])] };
     if (!readers) return unavailable('source_disabled');
     if (busy) return unavailable('busy');
     busy = true;

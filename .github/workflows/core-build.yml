@@ -33,6 +33,8 @@ jobs:
         run: sh build.sh
       - name: Qualify default MCP Worker
         run: node --test tests/leagueReaderBuiltArtifact.test.mjs
+      - name: Qualify TIBER MCP OAuth Worker
+        run: node --import ./tests/support/cloudflareWorkersStub.mjs --test tests/tiberMcpBuiltArtifact.test.mjs
 
   public-mcp-runtime:
     name: Public MCP runtime (Node 20)
@@ -73,5 +75,10 @@ jobs:
             server/modules/draftReview/__tests__/teamLeagues.test.ts \
             server/modules/draftReview/__tests__/waiverCandidates.test.ts \
             server/modules/draftReview/__tests__/unrosteredTes.test.ts --coverage=false
+      # Synthetic OAuth exchanges against in-memory storage; no provider, account or deployment.
+      - name: Test TIBER MCP OAuth Worker
+        run: node --import ./tests/support/cloudflareWorkersStub.mjs --import tsx --test tests/tiberMcpOAuth.test.ts
       - name: Check scoped TypeScript including public modules
         run: node_modules/.bin/tsc -p tsconfig.league-check.json --noEmit --listFiles
+      - name: Check scoped TypeScript for the TIBER MCP OAuth Worker
+        run: node_modules/.bin/tsc -p tsconfig.tiber-mcp-check.json --noEmit
