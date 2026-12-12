@@ -158,7 +158,7 @@ A `503` here names the setting that is still missing. Then set `TIBER_LEAGUE_SOU
 
 ## 7. Add the connector in Claude
 
-claude.ai → Settings → Connectors → Add custom connector. Name `TIBER`, URL
+claude.ai → Customize → Connectors → Add custom connector. Name `TIBER`, URL
 `https://<address>/mcp`. Leave the OAuth client ID and secret blank; Claude registers itself.
 Connect, approve on the TIBER page, sign in with the provider.
 
