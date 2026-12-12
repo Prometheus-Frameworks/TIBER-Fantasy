@@ -7,6 +7,13 @@ Workflow: Creates PRs on GitHub, merged by Architect J after review
 
 ---
 
+### 2026-12-12 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, further deployment, model/provider activation, fantasy action and contributor messaging remain outside this update.
+- **Summary:** Reconciled December 12 merges, deployments, active research and open review state without treating merged source as a live feature or a contextual amendment as a game result.
+- **Coverage:** All 14 repository metadata/default-branch/README checks succeeded. Six default-branch pins advanced; every default remains `main`, every companion link remains present and FORGE remains archived.
+- **Material changes:** OAuth MCP source/spec are on Fantasy `main` but undeployed; Forecast/Teamstate/ROP/Rookies now carry public-source rules, while Rookies #317 identifies residual SPORQ in promoted evidence and `main` has 22 disclosed reconstruction failures; Forecast #196 preserves 521 Week 14 shadow forecasts; Research #144 holds its $50,000 candidate unfrozen.
+- **Handoff:** Reused draft PR #439 after integrating current Fantasy `main`. Maintainer review/merge remains the publication gate; no contributor messages, review requests, deployment controls, provider settings, model activations or lineup actions were performed.
+
 ### 2026-12-11 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, contest entry, roster action and contributor messaging remain outside this update.
 - **Summary:** Reconciled the December 11 source, licensing, research and operations record while preserving the boundaries between merged documentation/source, an active finite schedule, a contextual amendment, a game observation and a deployed/live capability.
