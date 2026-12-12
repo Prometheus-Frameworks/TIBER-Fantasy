@@ -1947,3 +1947,11 @@ Rejected malformed Sleeper directory containers at the shared cache boundary and
 ### 2026-11-29 — Private Week 11 release record
 
 Reconciled the ROP and Teamstate status entries with the reviewed private delivery. Checked coverage and published hashes against the retained archive and verified the links from TIBER Now. The [release note](../../docs/reviews/rop-tts-private-week11-2026-11-29.md) identifies the retrospective scope and records the independent replay and readback.
+
+### 2026-12-11 — Codex review of the September contribution-policy proposal
+
+Codex prepared and published the original documentation draft in [Fantasy #403](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/403). The [September review request](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/403#issuecomment-5742759280) identifies its base `5ad78c4e89f3ce4bfcbcc4af5912b8aca1063644` and reviewed head `ce50eb8446690cbf4a84f6de90a6a5311d27e222`. The original task covered preparing and publishing that draft. The subsequent request covered read-only review. Codex recorded Joe’s live instruction through the shared account. Independent verification of human authorship was unavailable.
+
+The September review identified two corrections on that head: [cover copied and forwarded prompts](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/403#discussion_r4054382499) and [identify the source and revision in the handoff](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/403#discussion_r4054382502). That review and its authorization apply to the identified work only.
+
+On December 11 Joe asked Codex to update #403 against current main and address both findings. Joe reserved the merge decision for himself.

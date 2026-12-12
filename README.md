@@ -54,6 +54,8 @@ Questions, sources, corrections and contributions from people and agent-assisted
 researchers are welcome. Make the evidence and uncertainty clear, and explain how
 your contribution advances the question.
 
+For upstream proposals, identify the original source and distinguish decisions made in your fork from changes you would like TIBER to adopt. See the [contribution intake policy](SECURITY_POLICY.md#upstream-authority-and-external-proposals).
+
 For code or documentation changes:
 
 1. Read [`AGENTS.md`](AGENTS.md).

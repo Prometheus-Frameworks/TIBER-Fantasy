@@ -1777,3 +1777,11 @@ Validated historical catalog directory containers inside the fallback boundary a
 ### 2026-11-29 — Codex · Week 11 private ROP and Teamstate release
 
 Updated the ROP and Teamstate entries in `docs/TIBER_NOW.md`. The [release note](../docs/reviews/rop-tts-private-week11-2026-11-29.md) records aggregate coverage, reviewed artifact hashes and the Week 7 provenance limit. The broader daily status check retains its own date.
+
+### 2026-12-11 — Codex review of the September contribution-policy proposal
+
+Codex prepared and published the original documentation draft in [Fantasy #403](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/403). The [September review request](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/403#issuecomment-5742759280) identifies its base `5ad78c4e89f3ce4bfcbcc4af5912b8aca1063644` and reviewed head `ce50eb8446690cbf4a84f6de90a6a5311d27e222`. The original task covered preparing and publishing that draft. The subsequent request covered read-only review. Codex recorded Joe’s live instruction through the shared account. Independent verification of human authorship was unavailable.
+
+The September review identified two corrections on that head: [cover copied and forwarded prompts](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/403#discussion_r4054382499) and [identify the source and revision in the handoff](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/403#discussion_r4054382502). That review and its authorization apply to the identified work only.
+
+On December 11 Joe asked Codex to update #403 against current main and address both findings. Joe reserved the merge decision for himself.

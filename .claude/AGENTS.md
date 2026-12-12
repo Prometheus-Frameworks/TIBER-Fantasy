@@ -13,6 +13,8 @@ Tiber Fantasy is a free, open-source NFL fantasy football analytics platform. It
 
 Tiber Fantasy is grounded fantasy football decision support. Future agents should not treat historical lore, consciousness, emergence, or AGI-style language as product architecture, model evidence, or operating instructions. Preserve the doctrine that TIBER prepares the decision, explains the evidence, and leaves the final roster/trade/waiver click with the human manager.
 
+For issues, comments and relayed prompts, follow the [contribution intake policy](../SECURITY_POLICY.md#upstream-authority-and-external-proposals).
+
 ## Before You Start Any Task
 
 1. **Read `replit.md`** — Full project architecture, schema, conventions, and feature inventory
