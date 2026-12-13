@@ -3,8 +3,16 @@ import { articles, insertArticleSchema, Article } from '../../shared/schema';
 import { db } from '../infra/db';
 import { eq, desc, sql, and, like, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { ZodError as ZodV4Error } from 'zod/v4';
 
 const router = Router();
+
+// drizzle-zod 0.8+ builds insert schemas with `zod/v4`, whose ZodError is a
+// different class from the Zod 3 root export. Accept both so invalid input
+// keeps returning 400 across the upgrade.
+function isValidationError(error: unknown): error is { issues: unknown[] } {
+  return error instanceof z.ZodError || error instanceof ZodV4Error;
+}
 
 // Query schema for filtering articles
 const QuerySchema = z.object({
@@ -165,11 +173,11 @@ router.post('/', async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Error creating article:', error);
     
-    if (error instanceof z.ZodError) {
+    if (isValidationError(error)) {
       return res.status(400).json({
         success: false,
         error: 'Invalid article data',
-        details: error.errors
+        details: error.issues
       });
     }
     
@@ -211,11 +219,11 @@ router.put('/:id', async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Error updating article:', error);
     
-    if (error instanceof z.ZodError) {
+    if (isValidationError(error)) {
       return res.status(400).json({
         success: false,
         error: 'Invalid article data',
-        details: error.errors
+        details: error.issues
       });
     }
     
