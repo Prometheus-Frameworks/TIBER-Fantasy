@@ -1777,3 +1777,7 @@ Validated historical catalog directory containers inside the fallback boundary a
 ### 2026-11-29 — Codex · Week 11 private ROP and Teamstate release
 
 Updated the ROP and Teamstate entries in `docs/TIBER_NOW.md`. The [release note](../docs/reviews/rop-tts-private-week11-2026-11-29.md) records aggregate coverage, reviewed artifact hashes and the Week 7 provenance limit. The broader daily status check retains its own date.
+
+### 2026-12-07 — Codex · Duplicate power health route
+
+Removed the later `GET /api/power/health` registration in `server/routes.ts`. On both revisions, HTTP checks against temporary PostgreSQL returned 200 for successful queries and 500 when either query failed. Both revisions reported zero counts for populated tables. The application build passed.
