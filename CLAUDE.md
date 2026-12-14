@@ -49,7 +49,7 @@ A clean review, green checks or having the access is not that go-ahead. Claude d
 - MySportsFeeds: injuries, rosters
 - nflverse / nflfastR and nfl_data_py: play-by-play, schedules, weekly stats, depth charts, snap counts
 
-Keep Fantasy Points Data out of this product, its ingestion pipelines and its models. Joe has authorized the Harrison Wallace III study only. He can manually select observations for private AI-assisted interpretation. Only Joe accesses the Data Suite. Follow the [TIBER-Ops runbook](https://github.com/Prometheus-Frameworks/TIBER-Ops/blob/main/runbooks/fantasy-points-data-suite.md) for the study's citation and licensing conditions.
+Keep Fantasy Points Data out of this product, its ingestion pipelines and its models. Its permission covers research on any player, not products: Joe can manually select observations for private AI-assisted interpretation, and TIBER-Research discussions can cite a few figures. Only Joe accesses the Data Suite. Follow the [TIBER-Ops runbook](https://github.com/Prometheus-Frameworks/TIBER-Ops/blob/main/runbooks/fantasy-points-data-suite.md) for its citation and licensing conditions.
 
 ## Database and secrets
 

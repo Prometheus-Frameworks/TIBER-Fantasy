@@ -7,6 +7,15 @@ Workflow: Creates PRs on GitHub, merged by Architect J after review
 
 ---
 
+### 2026-12-14 — Codex: TIBER Now daily evidence refresh
+- **Authority:** Reused open PR #439 on `codex/tiber-now-daily-update-3`; preserved its externally set non-draft state. Documentation and required handoff logs only; no merge, deployment, activation, contributor message or runtime change.
+- **Source check:** All 14 linked repositories were readable. Every default branch remains `main`, all companion links remain present and FORGE remains archived. Fantasy, Research, Data and Ops advanced; ten pins are unchanged.
+- **Material change:** Fantasy #454, Research #204, Data #294 and Ops #110 broadened manual Fantasy Points research from Wallace-only to any player while retaining Joe review for public mentions and rejecting ingestion, mirrors, training, automated projections, committed study figures and tooling use.
+- **Research state:** Week 14 availability reached 14/15 timely fixtures through Sunday with Pittsburgh–Jacksonville pending; Swift inactive is a Burden context amendment, not a game observation. Week 14 DFS froze at $50,000 for hypothetical scoring; Week 15 Codex/Claude candidates remain in progress and off-main. Research #205 is a prospective receiver shortlist, not an enabled schedule.
+- **Publication boundary:** Prepared the December 14 candidate for maintainer review. Merged code or documentation was not treated as a live feature, source admission, model/provider activation, contest entry or deployment.
+
+---
+
 ### 2026-12-13 — Codex: TIBER Now daily evidence refresh
 - **Authority:** Prepared the authorized public status candidate and private companion only. Maintainer publication, deployment, model/provider activation, fantasy action and contributor messaging remain outside this update.
 - **Summary:** Reconciled December 13 source, research, operations and review state while preserving the distinctions among merged source, local/package testing, an active finite schedule, contextual amendments, game observations, proposed work and hosted behavior.
