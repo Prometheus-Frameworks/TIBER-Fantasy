@@ -34,7 +34,7 @@ Work from the task's governing issue, PR or Joe's live instruction. If none is s
 
 Within a task, carry the work forward without checking in at each step: reading, branch work, tests, draft PRs and answering review findings ([TIBER-Ops #66](https://github.com/Prometheus-Frameworks/TIBER-Ops/issues/66)). These need Joe's explicit, live go-ahead, because they're hard to undo or reach beyond the repo:
 
-- merging, or pushing to `main` (there is no standing direct-to-main permission; use a branch and PR, and see the [shared merge checklist](https://github.com/Prometheus-Frameworks/TIBER-Ops/blob/main/runbooks/merge-checklist.md))
+- merging, or pushing to `main` (there is no standing direct-to-main permission; use a branch and PR, and see the [shared merge checklist](https://github.com/Prometheus-Frameworks/TIBER-Ops/blob/main/runbooks/merge-checklist.md)). The one exception is the scheduled morning TIBER Now refresh, which may commit straight to `main` only the text between the `tiber-now` markers in `docs/TIBER_NOW.md`, following the rules written there (Joe, December 15, 2026).
 - deploying or activating anything in production
 - auth, credential or permission changes
 - choosing a database target or applying schema
