@@ -9,7 +9,7 @@ evidence, and revisit our conclusions as the season develops.
 This repository contains the application and integration work that helps connect
 those investigations with fantasy-league context.
 
-> **[TIBER Now — dated project status and work in progress](docs/TIBER_NOW.md)**
+> **[TIBER Now — what TIBER is and what it's working on](docs/TIBER_NOW.md)**
 
 ## Explore TIBER
 
@@ -68,8 +68,8 @@ For code or documentation changes:
 <summary>Application surfaces, repository architecture and local setup</summary>
 
 The reference below describes application code and development setup. Hosted
-availability and evidence coverage are separate questions; consult the dated
-[TIBER Now](docs/TIBER_NOW.md) notes and the linked capability documentation.
+availability and evidence coverage are separate questions; consult
+[TIBER Now](docs/TIBER_NOW.md) and the linked capability documentation.
 
 ## Current product surfaces
 
