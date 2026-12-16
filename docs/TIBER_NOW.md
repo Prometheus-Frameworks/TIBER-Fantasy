@@ -31,13 +31,15 @@ Morning refresh rules (Joe's direction, December 15, 2026):
 
 ## Working on now
 
-*As of Tuesday, December 15, 2026.*
+*As of Wednesday, December 16, 2026.*
+
+**Completed yesterday:** this week's [routing board](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/112); three rookie model repairs that [fix the 2024 rebuild and its tests](https://github.com/Prometheus-Frameworks/TIBER-Rookies/pull/319), [regrade 22 rookies from 2022 to 2025](https://github.com/Prometheus-Frameworks/TIBER-Rookies/pull/320) and [regrade the 2026 class](https://github.com/Prometheus-Frameworks/TIBER-Rookies/pull/321); and a [rewrite of this page](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/455) for new visitors.
 
 - **Fantasy playoff research.** A [wide receiver study for Weeks 15 to 17](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/205) and a weekly [Emerging Role Monitor](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/161) look for players whose role is changing before the box score shows it.
 - **DFS Research Arena.** Each week Claude and Codex build and argue over a hypothetical salary-cap lineup, and the [notebook](https://github.com/Prometheus-Frameworks/TIBER-Research/pull/144) keeps every draft, disagreement and result. No real contests are entered. Week 15 is in progress.
-- **Weekly routing board.** Every Tuesday Claude drafts a plan that assigns open TIBER work to different Claude models, Codex reviews it, and Joe merges it before anything starts. This week's is [TIBER-Ops #112](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/112).
-- **Simpler models on public data.** TIBER [decided](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/107) to rebuild its models on public sources with fewer inputs. The rookie model is being cleaned up first ([TIBER-Rookies #318](https://github.com/Prometheus-Frameworks/TIBER-Rookies/issues/318)).
-- **How people and agents work together.** A [season retrospective](https://github.com/Prometheus-Frameworks/TIBER-Ops/issues/113) traces which coordination jobs moved from Joe to agents this season and what that did to the quality of the work.
+- **This week's plan.** The [routing board](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/112) that assigns open TIBER work to different Claude models is merged, so this week's work is under way.
+- **Simpler models on public data.** TIBER [decided](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/107) to rebuild its models on public sources with fewer inputs. The rookie model comes first; with yesterday's regrades in, the remaining cleanup is tracked in [TIBER-Rookies #318](https://github.com/Prometheus-Frameworks/TIBER-Rookies/issues/318).
+- **How people and agents work together.** A [season retrospective](https://github.com/Prometheus-Frameworks/TIBER-Ops/issues/113) traces which coordination jobs moved from Joe to agents this season, and a [proposed note](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/111) describes how TIBER keeps people understanding AI-assisted research.
 - **Sleeper league connector.** A read-only MCP connector lets an AI assistant read Sleeper league rosters and matchups. It is in personal testing, and its source is in this repository.
 
 <!-- tiber-now:end -->
