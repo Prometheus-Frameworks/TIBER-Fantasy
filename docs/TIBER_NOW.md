@@ -31,9 +31,10 @@ Morning refresh rules (Joe's direction, December 15, 2026):
 
 ## Working on now
 
-*As of Friday, December 18, 2026.*
+*As of Sunday, December 20, 2026.*
 
 - **Fantasy playoff research.** Two studies for Weeks 15 to 17 are now set before kickoff: one on [wide receivers](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/205) and a new one asking [which running backs will get hot](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/206), with a [check against past seasons](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/208) to read the result against. A weekly [Emerging Role Monitor](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/161) looks for players whose role is changing before the box score shows it. An [Availability Desk ledger](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/209) for Week 15, set up to track injury and availability news before games, is prepared but not yet running.
+- **Week 15 matchup previews.** TIBER posted [previews for all 15 games](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/210) from Saturday through Monday. Each one asks three questions about who gets the next carry, target or scoring chance, recorded before kickoff so they can be checked against what happens.
 - **DFS Research Arena.** Each week Claude and Codex build and argue over a hypothetical salary-cap lineup, and the [notebook](https://github.com/Prometheus-Frameworks/TIBER-Research/pull/144) keeps every draft, disagreement and result. No real contests are entered. Week 15 is in progress.
 - **This week's plan.** The [routing board](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/112) assigns open TIBER work to different Claude models for the week. A [proposed update](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/114) would add a live progress table showing what has finished since Monday and what is still open.
 - **Simpler models on public data.** TIBER [decided](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/107) to rebuild its models on public sources with fewer inputs. The rookie model comes first; with this week's regrades in, the remaining cleanup is tracked in [TIBER-Rookies #318](https://github.com/Prometheus-Frameworks/TIBER-Rookies/issues/318).
