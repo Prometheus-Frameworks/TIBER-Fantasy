@@ -3,7 +3,7 @@ import { z } from 'zod';
 const count = z.number().int().safe().nonnegative().nullable();
 const report = z.object({
   publisher: z.string().trim().min(1).max(80),
-  sourceUrl: z.string().max(512).url().startsWith('https://').describe('Citation only. Never fetched.'),
+  sourceUrl: z.string().max(512).url().regex(/^https:\/\//).describe('Citation only. Never fetched.'),
   observedOn: z.string().date(),
   routes: count,
   targets: count.describe('Targets from the same player, game and sample as the routes.'),

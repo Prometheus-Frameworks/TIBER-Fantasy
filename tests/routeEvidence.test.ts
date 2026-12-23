@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { routeEvidenceInput, summarizeRouteEvidence } from '../server/mcp/routeEvidence';
 
@@ -83,6 +84,10 @@ async function freshClient(run: (client: Client) => Promise<void>) {
     assert.equal(tools[0].annotations?.readOnlyHint, true);
     assert.equal(tools[0].annotations?.openWorldHint, false);
     assert.equal(tools[0].inputSchema.additionalProperties, false);
+    // A client validating JSON Schema must also be able to compile the exported URL pattern.
+    const validate = new AjvJsonSchemaValidator().getValidator(tools[0].inputSchema);
+    assert.equal(validate(hunter).valid, true);
+    assert.equal(validate({ ...hunter, reports: [{ ...weekly, sourceUrl: 'http://example.org' }] }).valid, false);
     await run(client);
   } finally {
     await client.close();
