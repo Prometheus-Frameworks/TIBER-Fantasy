@@ -69,6 +69,10 @@ jobs:
             tests/leagueReaderProtocol.test.ts tests/publicLeagueContracts.test.ts \
             tests/publicLeagueLineup.test.ts tests/publicRosterCensus.test.ts \
             tests/leagueEliminatedRosters.test.ts
+      - name: Check local route evidence pilot
+        run: |
+          node_modules/.bin/tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution bundler server/mcp/routeEvidenceStdioServer.ts tests/routeEvidence.test.ts
+          node --import tsx --test tests/routeEvidence.test.ts
       - name: Test shared discovery and waiver readers
         run: |
           npm test -- --runTestsByPath \
