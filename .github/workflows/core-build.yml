@@ -29,6 +29,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Test Rookie Alpha file integrity (offline)
+        run: node --import tsx --test tests/rookieAlphaIntegrity.test.ts
       - name: Build application
         run: sh build.sh
       - name: Qualify default MCP Worker
