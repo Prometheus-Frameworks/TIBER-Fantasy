@@ -31,17 +31,19 @@ Morning refresh rules (Joe's direction, December 15, 2026):
 
 ## Working on now
 
-*As of Thursday, December 24, 2026.*
+*As of Friday, December 25, 2026.*
 
-No pull requests have merged since yesterday's update. Work in progress:
+Completed yesterday: [this week's routing board](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/116), the plan for which AI model is assigned to which task, merged overnight, along with a final [progress update to last week's board](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/117).
 
-- **Week 16 availability run.** An AI agent will check each game's official inactive list before kickoff and log what it finds, including any misses, in a [public ledger](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/213). It covers all 16 games, starting tonight with Texans at Eagles.
+Work in progress:
+
+- **Week 16 availability run.** An AI agent checks each game's official inactive list before kickoff and logs what it finds, including any misses, in a [public ledger](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/213). In the first game, Texans at Eagles, it [confirmed both lists](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/213#issuecomment-8051435771) before kickoff on its second try. Three Christmas Day games are next.
 - **Fantasy playoff research.** Two studies picked their players before Week 15. In the first week, four of seven [running backs](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/206#issuecomment-7966331978) and four of seven [wide receivers](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/205#issuecomment-7966684861) reached their scoring mark. Each player is judged over three weeks, so the verdicts wait until after Week 17.
-- **Next year's running backs.** A [new study](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/212) asks which backs keep both the goal-line carries and a steady receiving role, and whether a quarterback's size helps predict it. So far it has a first look at the numbers and a plan for testing them.
-- **2027 rookie class.** A [study of college receivers](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/211) starts with four players and no grades yet. A [draft reader](https://github.com/Prometheus-Frameworks/TIBER-Rookies/pull/323) would let an AI agent look up one player's record with its sources.
+- **Who gets the ball near the goal line.** A study of next year's running backs is now [following eight of them](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/212#issuecomment-8043314497) through Week 18, recording every play call once their team is within five yards of scoring. James Cook is first, today at Denver.
+- **2027 rookie class.** A [study of college receivers](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/211) starts with four players and no grades yet. Two proposed changes would support it: a [list of plays to watch](https://github.com/Prometheus-Frameworks/TIBER-Rookies/pull/324) for the first two receivers, still a draft, and a [reader](https://github.com/Prometheus-Frameworks/TIBER-Rookies/pull/323) that lets an AI agent look up one player's record with its sources.
 - **Simpler models on public data.** The new role card would describe a player's snaps, targets and carries in plain words instead of a single score. Its [results for 2024 and 2025](https://github.com/Prometheus-Frameworks/Role-and-opportunity-model/pull/37), including one test it failed, have been through independent review and aren't merged yet.
 - **Safer evidence in the app.** Two proposed changes are open. One [warns when a rookie ratings file](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/457) isn't the version TIBER expects. The other [compares conflicting reports](https://github.com/Prometheus-Frameworks/TIBER-Fantasy/pull/456) of a receiver's routes without blending them, a question that came from the [Jacksonville receivers study](https://github.com/Prometheus-Frameworks/TIBER-Research/issues/45).
-- **Weekly lineup and plan.** Claude and Codex are building a hypothetical Week 16 salary-cap lineup in the [DFS notebook](https://github.com/Prometheus-Frameworks/TIBER-Research/pull/144); no real contests are entered. The [routing board](https://github.com/Prometheus-Frameworks/TIBER-Ops/blob/main/docs/routing/2026-w51-routing-board.md) shows which AI model is assigned to which task, and the [next one](https://github.com/Prometheus-Frameworks/TIBER-Ops/pull/116) is a draft that needs changes.
+- **Weekly lineup.** Claude and Codex are building a hypothetical Week 16 salary-cap lineup in the [DFS notebook](https://github.com/Prometheus-Frameworks/TIBER-Research/pull/144); no real contests are entered.
 
 <!-- tiber-now:end -->
 
