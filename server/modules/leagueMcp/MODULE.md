@@ -103,10 +103,11 @@ traded-away originals for the selected roster. Duplicate keys, malformed data,
 unknown current or original rosters and source failures yield no inventory.
 
 After a draft, show the next [three seasons](https://support.sleeper.com/en/articles/4047901-can-i-limit-available-draft-pick-years).
-For a renewed pre-draft league with a prior league ID, include the league season
-and the next two. For a startup, unknown phase or draft in progress, skip the
-current season and show only observations for the next two. Refresh the league ID
-after rollover. Treat an unreported original as conditional on unchanged
+For a renewed pre-draft league with a prior league ID, show the next two years.
+Report same-season transfers separately with unknown usage and no inferred
+rounds. A prior supplemental draft might already have consumed those picks.
+For a startup, unknown phase or draft in progress, skip the current season and
+show only observations for the next two. Refresh the league ID after rollover. Treat an unreported original as conditional on unchanged
 [round settings](https://support.sleeper.com/en/articles/4121812-how-do-i-change-my-number-of-draft-rounds)
 only when the phase is known, the supplemental count is 1–10 and no row for
 that year exceeds it. Otherwise `inferredOwnRounds` is null. It can be empty

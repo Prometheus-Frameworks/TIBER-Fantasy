@@ -69,21 +69,21 @@ export function createFuturePicksReader(profile: PersonalProfile, sources: Perso
       const parsed = snapshot.safeParse(observed.value);
       if (!parsed.success) return unavailable('invalid_pick_snapshot');
 
-      // On renewal the next rookie draft can share the new league's season.
-      // Never present a startup or a draft already under way as unspent capital.
+      // A renewal can have multiple supplemental drafts. Keep same-season
+      // transfers out of future holdings because a prior draft may have spent them.
       const previous = (league as { previous_league_id?: unknown }).previous_league_id;
       const renewed = typeof previous === 'string' && /^[1-9]\d{0,31}$/.test(previous) && previous !== leagueId;
-      const upcoming = league.status === 'pre_draft' && renewed;
+      const pendingRenewal = league.status === 'pre_draft' && renewed;
       const postDraft = ['in_season', 'post_season', 'complete'].includes(league.status ?? '');
-      const start = Number(season) + (upcoming ? 0 : 1);
+      const start = Number(season) + 1;
       const end = Number(season) + (postDraft ? 3 : 2);
       const years = Array.from({ length: end - start + 1 }, (_, i) => String(start + i));
       const seen = new Set<string>();
       const trades: Trade[] = [];
       for (const row of parsed.data) {
         if (row.league_id !== undefined && row.league_id !== leagueId) return unavailable('invalid_pick_snapshot');
-        if (Number(row.season) < start) continue;
-        if (!years.includes(row.season) || !ids.has(row.roster_id) || !ids.has(row.owner_id)) {
+        if (Number(row.season) < start && !(pendingRenewal && row.season === season)) continue;
+        if (Number(row.season) > end || !ids.has(row.roster_id) || !ids.has(row.owner_id)) {
           return unavailable('invalid_pick_snapshot');
         }
         const key = [row.season, row.round, row.roster_id].join('/');
@@ -92,11 +92,16 @@ export function createFuturePicksReader(profile: PersonalProfile, sources: Perso
         trades.push(row);
       }
       const setting = supplementalRounds.safeParse(league.settings.draft_rounds);
-      const rounds = setting.success && (postDraft || upcoming) ? setting.data : null;
+      const rounds = setting.success && (postDraft || pendingRenewal) ? setting.data : null;
+      const renewal = pendingRenewal ? inventory(season, rosterId, trades, null) : null;
       return {
         status: 'available', schemaVersion: 'tiber_future_picks_v1',
         leagueId, season, rosterId, membership: selected.relationship, accountControlVerified: false,
-        leagueStatus: league.status ?? null, includesLeagueSeason: upcoming,
+        leagueStatus: league.status ?? null,
+        sameSeasonTransfers: renewal ? {
+          year: season, unspent: null, reason: 'draft_history_not_verified',
+          reportedToRoster: renewal.observedHeld, reportedAwayFromRoster: renewal.observedOwnTradedAway,
+        } : null,
         assumedRounds: rounds, inventoryComplete: false,
         seasons: years.map(year => inventory(year, rosterId, trades, rounds)),
         observations: {
@@ -105,6 +110,7 @@ export function createFuturePicksReader(profile: PersonalProfile, sources: Perso
         },
         limitations: [
           'Only traded picks are observed. Inferred original rounds assume one unchanged supplemental draft. Null means unknown.',
+          'Same-season transfers may already be spent in an earlier supplemental draft. Exclude them from future holdings.',
           'Use the latest league ID after renewal. Reads are separate and describe the selected league season only.',
           'No draft order, exact slots, trade eligibility, transaction history or off-platform adjustments are verified.',
         ],

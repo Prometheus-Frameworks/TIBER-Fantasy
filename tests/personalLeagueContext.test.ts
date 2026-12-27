@@ -163,6 +163,7 @@ test('future picks reconcile swaps, returns and previous ownership without doubl
   const r: any = await f.read();
   assert.equal(r.schemaVersion, 'tiber_future_picks_v1');
   assert.equal(r.inventoryComplete, false);
+  assert.equal(r.sameSeasonTransfers, null);
   assert.deepEqual(r.seasons.map((s: any) => s.year), ['2027', '2028', '2029']);
   assert.deepEqual(r.seasons[0].observedHeld, [
     { round: 1, originalRosterId: 2, currentRosterId: 1, kind: 'acquired' },
@@ -205,11 +206,14 @@ test('future picks preserve unknown rounds, distinguish a real empty snapshot an
   const f = pickFixture();
   f.league.status = 'pre_draft';
   const r: any = await f.read();
-  assert.deepEqual(r.seasons.map((s: any) => s.year), ['2026', '2027', '2028']);
-  assert.equal(r.seasons[0].observedHeld[0].round, 2);
+  assert.deepEqual(r.seasons.map((s: any) => s.year), ['2027', '2028']);
+  assert.equal(r.sameSeasonTransfers.reportedToRoster[0].round, 2);
+  assert.equal(r.sameSeasonTransfers.unspent, null);
+  assert.equal(r.sameSeasonTransfers.reason, 'draft_history_not_verified');
+  assert.equal(r.sameSeasonTransfers.inferredOwnRounds, undefined);
   f.league.previous_league_id = '0';
   const startup: any = await f.read();
-  assert.equal(startup.includesLeagueSeason, false);
+  assert.equal(startup.sameSeasonTransfers, null);
   assert.equal(startup.seasons[0].inferredOwnRounds, null);
   f.league.status = 'in_season';
   f.league.settings.draft_rounds = 1;
