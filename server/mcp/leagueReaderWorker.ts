@@ -6,7 +6,7 @@ import { BodyReadDeadlineError, readBoundedText } from '../integrations/boundedF
 import privateRoleEvidence from '../modules/roleEvidence/privateRoleEvidence';
 import { createRoleTools } from '../modules/roleEvidence/roleHistory';
 
-type Env = { TIBER_LEAGUE_SOURCE?: string; TIBER_PROFILE_USER_ID?: string; TIBER_DEFAULT_LEAGUE_ID?: string; TIBER_ROP_SOURCE?: string };
+type Env = { TIBER_FUTURE_PICKS?: string; TIBER_LEAGUE_SOURCE?: string; TIBER_PROFILE_USER_ID?: string; TIBER_DEFAULT_LEAGUE_ID?: string; TIBER_ROP_SOURCE?: string };
 // Fixed build input only; no filesystem or Library access in the Worker. Readers are lazy:
 // module load, discovery and disabled calls never parse, copy or validate the artifact.
 const enabledRole = privateRoleEvidence === null ? undefined : createRoleTools(privateRoleEvidence, true);
@@ -37,13 +37,14 @@ export default {
       if (Date.now() - windowStart >= 60_000) { windowStart = Date.now(); readCount = 0; }
       if (++readCount > 30) return json(429, 'read_rate_limit');
     }
-    const key = JSON.stringify([env.TIBER_LEAGUE_SOURCE, env.TIBER_PROFILE_USER_ID, env.TIBER_DEFAULT_LEAGUE_ID]);
+    const futurePicks = env.TIBER_FUTURE_PICKS === 'on';
+    const key = JSON.stringify([futurePicks, env.TIBER_LEAGUE_SOURCE, env.TIBER_PROFILE_USER_ID, env.TIBER_DEFAULT_LEAGUE_ID]);
     let readers: Readers | null = null;
     if (env.TIBER_LEAGUE_SOURCE === 'public-sleeper') {
       readers = { ...publicReaders };
       if (env.TIBER_PROFILE_USER_ID) {
         try { Object.assign(readers, createPersonalReaders({ userId: env.TIBER_PROFILE_USER_ID,
-          ...(env.TIBER_DEFAULT_LEAGUE_ID ? { defaultLeagueId: env.TIBER_DEFAULT_LEAGUE_ID } : {}) })); }
+          ...(env.TIBER_DEFAULT_LEAGUE_ID ? { defaultLeagueId: env.TIBER_DEFAULT_LEAGUE_ID } : {}) }, undefined, { futurePicks })); }
         catch { return json(503, 'profile_configuration_unavailable'); }
       }
     }

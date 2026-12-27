@@ -83,3 +83,40 @@ with `no_qualified_defensive_evidence`; locks are unknown. The shared exact
 directory matcher lives in `identity.ts`. No legacy SOS, database, ROP input or
 new statistical producer. Synthetic validation only; hosted acceptance is separate.
 See `docs/mcp/league-reader-hosted-v1.md`.
+
+## Private dynasty draft picks
+
+`tiber_get_future_picks` takes an explicit `leagueId` and league `season` from
+`tiber_get_my_leagues`. Supply `rosterId` only to select among verified memberships.
+The owner-private league Worker must have its existing public Sleeper source and
+profile configured and the new `TIBER_FUTURE_PICKS=on` setting. Any other value
+leaves discovery, capabilities and dispatch unchanged. No new credentials.
+The shared OAuth, Claude and stdio configurations do not enable this reader.
+Merging code does not publish a Worker or update an installed connector.
+
+The reader reuses one pair of league and roster observations. Only after checking
+membership and dynasty format does it fetch the
+[Sleeper traded picks snapshot](https://docs.sleeper.com/#get-traded-picks).
+Identify each pick by year, round and original roster. The current owner determines
+possession even if there were multiple transfers. Return only holdings and
+traded-away originals for the selected roster. Duplicate keys, malformed data,
+unknown current or original rosters and source failures yield no inventory.
+
+After a draft, show the next [three seasons](https://support.sleeper.com/en/articles/4047901-can-i-limit-available-draft-pick-years).
+For a renewed pre-draft league with a prior league ID, show the next two years.
+Report same-season transfers separately with unknown usage and no inferred
+rounds. A prior supplemental draft might already have consumed those picks.
+For a startup, unknown phase or draft in progress, skip the current season and
+show only observations for the next two. Refresh the league ID after rollover. Treat an unreported original as conditional on unchanged
+[round settings](https://support.sleeper.com/en/articles/4121812-how-do-i-change-my-number-of-draft-rounds)
+only when the phase is known, the supplemental count is 1–10 and no row for
+that year exceeds it. Otherwise `inferredOwnRounds` is null. It can be empty
+when every original was observed. No complete balance, exact slots, trade
+eligibility, valuations or off-platform arrangements are asserted.
+
+Synthetic checks run in existing CI jobs:
+`node --import tsx --test tests/personalLeagueContext.test.ts`,
+`node --test tests/leagueReaderBuiltArtifact.test.mjs` and
+`node_modules/.bin/tsc -p tsconfig.league-check.json --noEmit`.
+Verify discovery and a scoped read separately on a privately released version.
+Removing the opt-in disables this capability without changing the other readers.

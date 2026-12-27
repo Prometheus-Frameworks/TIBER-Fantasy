@@ -132,3 +132,125 @@ test('hosted discovery contains no profile, data calls require identity, and dis
   assert.equal((await worker.fetch(request([{ jsonrpc: '2.0', id: 1, method: 'tools/list' }]), env)).status, 400);
   assert.equal((await worker.fetch(new Request('https://private.example/mcp', { method: 'POST', body: 'x'.repeat(17_000) }), env)).status, 413);
 });
+
+const pickTool = 'tiber_get_future_picks';
+const pickArgs = { leagueId: '10', season: '2026' };
+function pickFixture() {
+  const f = fixture();
+  const league = { league_id: '10', name: 'Synthetic', sport: 'nfl', season: '2026', total_rosters: 2,
+    status: 'post_season', settings: { type: 2, draft_rounds: 3 }, previous_league_id: '9' };
+  const picks = [
+    { season: '2027', round: 1, roster_id: 1, owner_id: 2, previous_owner_id: 1 },
+    { season: '2027', round: 1, roster_id: 2, owner_id: 1, previous_owner_id: 2 },
+    { season: '2027', round: 2, roster_id: 1, owner_id: 1, previous_owner_id: 2 },
+    { season: '2028', round: 1, roster_id: 2, owner_id: 2, previous_owner_id: 1 },
+    { season: '2026', round: 2, roster_id: 2, owner_id: 1, previous_owner_id: 2 },
+  ];
+  const calls = { picks: 0 };
+  const sources = {
+    ...f.sources,
+    getLeague: async () => { f.calls.league++; return league; },
+    getTradedPicks: async (id: string) => { calls.picks++; assert.equal(id, '10'); return picks; },
+  };
+  const readers = { ...publicReaders, ...createPersonalReaders({ userId: '123' }, sources, { futurePicks: true }) };
+  const dispatch = createLeagueTools(readers);
+  return { ...f, sources, readers, league, picks, callsToLedger: calls,
+    read: (args: object = pickArgs) => dispatch(pickTool, args) };
+}
+
+test('future picks reconcile swaps, returns and previous ownership without double-counting', async () => {
+  const f = pickFixture();
+  const r: any = await f.read();
+  assert.equal(r.schemaVersion, 'tiber_future_picks_v1');
+  assert.equal(r.inventoryComplete, false);
+  assert.equal(r.sameSeasonTransfers, null);
+  assert.deepEqual(r.seasons.map((s: any) => s.year), ['2027', '2028', '2029']);
+  assert.deepEqual(r.seasons[0].observedHeld, [
+    { round: 1, originalRosterId: 2, currentRosterId: 1, kind: 'acquired' },
+    { round: 2, originalRosterId: 1, currentRosterId: 1, kind: 'own' },
+  ]);
+  assert.deepEqual(r.seasons[0].observedOwnTradedAway, [{ round: 1, originalRosterId: 1, currentRosterId: 2 }]);
+  assert.deepEqual(r.seasons[0].inferredOwnRounds, [3]);
+  assert.deepEqual(r.seasons[1].observedHeld, []);
+  assert.deepEqual(r.seasons[1].inferredOwnRounds, [1, 2, 3]);
+  assert.ok(Number.isFinite(Date.parse(r.observations.tradedPicksReceivedAt)));
+  assert.deepEqual(f.calls, { league: 1, rosters: 1, directory: 0 });
+  assert.equal(f.callsToLedger.picks, 1);
+  assert.equal(JSON.stringify(r).includes('owner_id'), false);
+});
+
+test('future picks require verified selection before the ledger and never take a profile override', async () => {
+  const f = pickFixture();
+  for (const input of [{}, { ...pickArgs, userId: '456' }, { ...pickArgs, leagueId: '../10' },
+    { ...pickArgs, url: 'https://example.invalid' }, { ...pickArgs, rosterId: 0 }]) {
+    assert.equal((await f.read(input)).reason, 'invalid_input');
+  }
+  assert.equal(f.calls.league, 0);
+  assert.equal((await f.read({ ...pickArgs, rosterId: 2 })).reason, 'roster_selection_required');
+  assert.equal((await f.read({ ...pickArgs, season: '2025' })).status, 'unavailable');
+  f.league.settings.type = 0;
+  assert.equal((await f.read()).reason, 'dynasty_league_required');
+  f.league.settings.type = 2;
+  Object.assign(f.rosters[1], { co_owners: ['123'] });
+  assert.deepEqual((await f.read()).rosterIds, [1, 2]);
+  assert.equal(f.callsToLedger.picks, 0);
+  const second: any = await f.read({ ...pickArgs, rosterId: 2 });
+  assert.equal(second.membership, 'co_owner');
+  assert.equal(second.seasons[0].observedHeld[0].originalRosterId, 1);
+  f.rosters.pop();
+  assert.equal((await f.read()).status, 'unavailable');
+  assert.equal(f.callsToLedger.picks, 1);
+});
+
+test('future picks preserve unknown rounds, distinguish a real empty snapshot and handle renewal', async () => {
+  const f = pickFixture();
+  f.league.status = 'pre_draft';
+  const r: any = await f.read();
+  assert.deepEqual(r.seasons.map((s: any) => s.year), ['2027', '2028']);
+  assert.equal(r.sameSeasonTransfers.reportedToRoster[0].round, 2);
+  assert.equal(r.sameSeasonTransfers.unspent, null);
+  assert.equal(r.sameSeasonTransfers.reason, 'draft_history_not_verified');
+  assert.equal(r.sameSeasonTransfers.inferredOwnRounds, undefined);
+  f.league.previous_league_id = '0';
+  const startup: any = await f.read();
+  assert.equal(startup.sameSeasonTransfers, null);
+  assert.equal(startup.seasons[0].inferredOwnRounds, null);
+  f.league.status = 'in_season';
+  f.league.settings.draft_rounds = 1;
+  const conflict: any = await f.read();
+  assert.equal(conflict.seasons[0].inferredOwnRounds, null);
+  assert.equal(conflict.seasons[0].observedHeld.length, 2);
+  f.picks.length = 0;
+  const empty: any = await f.read();
+  assert.deepEqual(empty.seasons[0].inferredOwnRounds, [1]);
+  for (const rounds of [0, 25, undefined, '4']) {
+    Object.assign(f.league.settings, { draft_rounds: rounds });
+    assert.equal(((await f.read()).seasons as any[])[0].inferredOwnRounds, null);
+  }
+});
+
+test('future picks refuse conflicts, partial sources, bad scope and transport failures', async () => {
+  for (const update of [{ owner_id: 3 }, { roster_id: 3 }, { league_id: '11' }, { season: '2030' },
+    { season: 2027 }, { round: 0 }, { owner_id: '1' }]) {
+    const f = pickFixture();
+    Object.assign(f.picks[0], update);
+    assert.equal((await f.read()).reason, 'invalid_pick_snapshot');
+  }
+  const f = pickFixture();
+  f.picks.push({ ...f.picks[0], owner_id: 1 });
+  assert.equal((await f.read()).reason, 'ambiguous_pick_snapshot');
+  f.sources.getTradedPicks = async () => { throw Error('private upstream message'); };
+  assert.deepEqual(await f.read(), { status: 'unavailable', reason: 'source_unavailable' });
+  Object.assign(f.sources, { getTradedPicks: async () => null });
+  assert.equal((await f.read()).reason, 'invalid_pick_snapshot');
+});
+
+test('future picks stay out of default and explicitly withheld tool sets', async () => {
+  const f = pickFixture();
+  for (const call of [createLeagueTools(), createLeagueTools(publicReaders),
+    createLeagueTools(f.readers, 30000, true, [pickTool])]) {
+    assert.equal(JSON.stringify(await call('tiber_league_capabilities', {})).includes(pickTool), false);
+    assert.equal((await call(pickTool, pickArgs)).reason, 'unknown_tool');
+  }
+  assert.equal(f.calls.league, 0);
+});
