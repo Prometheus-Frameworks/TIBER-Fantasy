@@ -8,6 +8,7 @@ import { discoverTeamLeagues, findTeamLeagueRosters } from '../draftReview/teamL
 import { type RosterSources } from './rosterContext';
 import { getSchedule, type Schedule } from './schedule';
 import { nflStateSchema } from './nflState';
+import { createFuturePicksReader } from './futurePicks';
 import { createScheduleStrengthReader } from './scheduleStrength';
 
 export const myLeaguesInput = z.object({ season: leagueSeason.optional() }).strict();
@@ -19,20 +20,21 @@ export const lineupContextInput = z.object({
 }).strict();
 export const personalProfileSchema = z.object({ userId: sleeperId, defaultLeagueId: sleeperId.optional() }).strict();
 export type PersonalProfile = z.infer<typeof personalProfileSchema>;
-export type PersonalSources = RosterSources & Pick<typeof sleeperClient, 'getUser' | 'getUserLeagues' | 'getManagerNflState'> & {
+export type PersonalSources = RosterSources & Partial<Pick<typeof sleeperClient, 'getTradedPicks'>> & Pick<typeof sleeperClient, 'getUser' | 'getUserLeagues' | 'getManagerNflState'> & {
   getSchedule: (season: string) => Promise<Schedule>;
 };
 type Sources = PersonalSources;
 const defaults: Sources = { ...sleeperClient, getDirectory: getDraftReviewPlayerDirectory, getSchedule };
 const stateSchema = nflStateSchema;
 
-export function createPersonalReaders(rawProfile: PersonalProfile, sources: Sources = defaults) {
+export function createPersonalReaders(rawProfile: PersonalProfile, sources: Sources = defaults, options: { futurePicks?: boolean } = {}) {
   const profile = personalProfileSchema.parse(rawProfile);
   async function state() {
     try { return { ...stateSchema.parse(await sources.getManagerNflState()), receivedAt: new Date().toISOString() }; }
     catch { return null; }
   }
   return {
+    ...(options.futurePicks ? { futurePicks: createFuturePicksReader(profile, sources) } : {}),
     scheduleStrength: createScheduleStrengthReader(profile, sources),
     myLeagues: async (raw: z.input<typeof myLeaguesInput>) => {
       const input = myLeaguesInput.parse(raw);

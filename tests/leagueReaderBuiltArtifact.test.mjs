@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-test('default built Worker admits only synthetic schedule reads and cannot expose ROP input', async t => {
+test('default built Worker qualifies schedule reads, private pick opt-in and ROP isolation', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'tiber-default-worker-'));
   const output = join(dir, 'worker.mjs');
   const originalFetch = globalThis.fetch;
@@ -192,6 +192,50 @@ test('default built Worker admits only synthetic schedule reads and cannot expos
     assert.ok(reads.includes(stateUrl));
     assert.ok(reads.includes(scheduleUrl));
     assert.ok(reads.every(url => allowedUrls.includes(url)));
+
+    // Independent instance and a deny-by-default, synthetic three-endpoint provider.
+    const pickWorker = (await import(`${pathToFileURL(output).href}?case=picks`)).default;
+    const pickName = 'tiber_get_future_picks';
+    const pickEnv = { ...env, TIBER_FUTURE_PICKS: 'on' };
+    const pickArgs = { leagueId: '10', season: '2026' };
+    const pickReads = [];
+    globalThis.fetch = async (input, init) => {
+      const url = String(input); pickReads.push(url);
+      assert.equal(init?.redirect, 'manual');
+      if (url === leagueUrl) return Response.json({ league_id: '10', season: '2026', sport: 'nfl',
+        status: 'post_season', total_rosters: 2, settings: { type: 2, draft_rounds: 3 } });
+      if (url === leagueUrl + '/rosters') return Response.json([
+        { roster_id: 1, owner_id: '123' }, { roster_id: 2, owner_id: '456' },
+      ]);
+      if (url === leagueUrl + '/traded_picks') return Response.json([
+        { season: '2027', round: 2, roster_id: 2, owner_id: 1, previous_owner_id: 2 },
+      ]);
+      throw Error('Unexpected provider in pick test');
+    };
+    const discover = async runtime => (await (await pickWorker.fetch(request('tools/list'), runtime)).json()).result.tools;
+    const offered = await discover(pickEnv);
+    const pickSchema = offered.find(tool => tool.name === pickName);
+    assert.equal(offered.length, 9);
+    assert.equal(pickSchema.annotations.readOnlyHint, true);
+    assert.equal(pickSchema.inputSchema.additionalProperties, false);
+    assert.deepEqual((await call('tiber_league_capabilities', {}, pickEnv, pickWorker)).structuredContent.tools,
+      offered.map(tool => tool.name));
+    assert.equal((await pickWorker.fetch(callRequest(pickName, pickArgs, { identity: null }), pickEnv)).status, 403);
+    assert.equal((await call(pickName, { ...pickArgs, userId: '456' }, pickEnv, pickWorker)).isError, true);
+    assert.equal(pickReads.length, 0);
+    const result = await call(pickName, pickArgs, pickEnv, pickWorker);
+    assert.equal(result.isError, false);
+    assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
+    assert.equal(result.structuredContent.seasons[0].observedHeld[0].kind, 'acquired');
+    assert.deepEqual(pickReads, [leagueUrl, leagueUrl + '/rosters', leagueUrl + '/traded_picks']);
+    for (const runtime of [env, { ...pickEnv, TIBER_PROFILE_USER_ID: undefined },
+      { ...pickEnv, TIBER_LEAGUE_SOURCE: 'disabled' }, { ...pickEnv, TIBER_FUTURE_PICKS: 'ON' }]) {
+      assert.ok(!(await discover(runtime)).some(tool => tool.name === pickName));
+      const caps = await call('tiber_league_capabilities', {}, runtime, pickWorker);
+      assert.ok(!caps.structuredContent.tools.includes(pickName));
+      assert.equal((await call(pickName, pickArgs, runtime, pickWorker)).isError, true);
+    }
+    assert.equal(pickReads.length, 3);
   } finally {
     globalThis.fetch = originalFetch;
     await rm(dir, { recursive: true, force: true });
