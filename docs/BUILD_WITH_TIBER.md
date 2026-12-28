@@ -2,7 +2,7 @@
 
 Can you trade two receivers for a running back and still fill every starting spot? Try it on a sample roster, then ask your agent to build a version for your league.
 
-**[Open the trade simulator file](examples/TIBER-Trade-Check.html)** · On GitHub, choose **Download raw file** and open the saved HTML file in your browser. It works offline, uses a fictional roster and resets on reload. It checks position eligibility only. It does not value players or submit trades.
+**[Try the trade simulator in TIBER HQ](https://tiber-hq.tiber-labs.chatgpt.site/#trade)** or [open the standalone file](examples/TIBER-Trade-Check.html). On GitHub, choose **Download raw file** and open the saved HTML in your browser to use it offline. The simulator uses a fictional roster and resets on reload. It checks position eligibility only. It does not value players or submit trades.
 
 **Build your own app.** Give your coding agent a link to this guide and one prompt below. If the agent can’t read the page, use **Download raw file** on this guide and attach the entire Markdown file. The sample roster, calculation, tests and license are at the bottom.
 
