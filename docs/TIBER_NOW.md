@@ -2,6 +2,8 @@
 
 **What TIBER is, what it's working on, and where to look.** Last updated December 15, 2026.
 
+**[Build with TIBER](BUILD_WITH_TIBER.md)** · Try a trade on a sample roster, then use the guide to build your own simulator, film notebook, rookie watchlist or flex comparison.
+
 ## What TIBER is
 
 TIBER is an independent football research project. It studies NFL players, team environments and fantasy football decisions, and it keeps the evidence and the open questions visible as the season goes on.
