@@ -10,6 +10,8 @@ This repository contains the application and integration work that helps connect
 those investigations with fantasy-league context.
 
 > **[TIBER Now — what TIBER is and what it's working on](docs/TIBER_NOW.md)**
+>
+> **[Build with TIBER](docs/BUILD_WITH_TIBER.md)** · Try the offline trade simulator or build your own football app with an agent.
 
 ## Explore TIBER
 

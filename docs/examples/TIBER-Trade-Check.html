@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<meta name=referrer content=no-referrer>
+<title>Trade check · TIBER example</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f3f4ee;--ink:#112f2c;--dim:#526760;--line:#d9e0d9;--lime:#ccf677;--green:#166444;--orange:#ffbc81;font:16px/1.4 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+body,h1,h2,p,fieldset,legend{margin:0;padding:0;border:0}
+main{width:min(942px,94%);margin:3.5vh auto}
+header,h1,.line,footer,summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,.label,legend,small,.number,summary{font:700 12px/1.4 ui-monospace,monospace;letter-spacing:.055em;text-transform:uppercase}
+header{padding:0 2px 14px;border-bottom:1px solid #abbcb3;color:var(--dim)}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);font:bold italic 22px/1 Arial,sans-serif;letter-spacing:-1px}
+.brand i{display:block;width:24px;height:19px;transform:skew(-24deg);background:repeating-linear-gradient(to right,var(--green) 0 6px,transparent 6px 9px)}
+h1{margin:20px 0;font:900 clamp(34px,5vw,52px)/1 Arial,sans-serif;letter-spacing:-.05em}
+button,select{font:inherit;color:inherit;cursor:pointer;background:white;border-radius:8px;border:1px solid #95ab9c;padding:10px}
+button{font-size:14px;font-weight:650;padding:10px 14px;min-height:43px;letter-spacing:0}
+button:hover,select:hover,input:not(:checked)+span:hover{background:#edf5e6}
+button:focus-visible,select:focus-visible,input:focus-visible+span,summary:focus-visible{outline:3px solid #2187da;outline-offset:2px}
+.layout{display:grid;grid-template-columns:1fr 1.22fr;gap:18px}
+.trade,.result{border-radius:17px;padding:clamp(16px,2.5vw,27px)}
+.trade{background:white;border:1px solid var(--line);display:grid;align-content:space-between;gap:24px}
+.row,.choices,.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.label,legend,small{color:var(--dim)}
+select{width:100%;font-weight:700;min-height:46px}
+.choices{grid-template-columns:repeat(6,1fr);gap:4px}
+.choices label{position:relative;cursor:pointer}
+.choices input{position:absolute;opacity:0}
+.choices span{display:grid;place-items:center;font-size:14px;font-weight:700;border:1px solid #cbd6cd;border-radius:7px;min-height:44px}
+input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--lime)}
+#te{background:#eef6e8;border-color:#d4e6c9;color:#1a593b}
+#te:hover{background:#e2f2d8}
+.result{background:var(--ink);color:white;display:grid;align-content:start;gap:17px;--accent:var(--lime)}
+.result.gap{--accent:var(--orange)}
+.result .label{color:#bfd2c9}
+h2{font:700 27px/1.15 Arial,sans-serif;letter-spacing:-.03em;color:var(--accent)}
+.numbers{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.numbers>div+div{border-left:1px solid #42625a;padding-left:20px}
+strong{display:block;letter-spacing:-.055em;font:700 43px/1.15 Arial,sans-serif;font-variant-numeric:tabular-nums}
+strong em{font-size:.65em;font-style:normal;color:#bbcdc6}
+.result p{font-size:15px}
+.slots{grid-template-columns:repeat(5,1fr);gap:5px;margin-top:0}
+.slot{border-radius:6px;background:#264b43;display:grid;place-items:center;padding:7px 0;font:bold 12px/1.3 ui-monospace,monospace}
+.slot b{font:700 14px/1.2 Arial;color:var(--lime)}
+.missing{background:#623e2c;color:#ffdfbf}
+.missing b{color:var(--orange)}
+.meta{font:500 13px/1.4 ui-monospace,monospace;color:#d0dfd8}
+details{margin-top:14px;border-top:1px solid #c6d0c8;color:var(--dim);font-size:14px}
+summary{cursor:pointer;padding:16px 1px;color:var(--ink)}
+summary:after{content:'+';font-size:18px}
+details[open] summary:after{content:'−'}
+details p{max-width:75ch;margin-bottom:10px}
+ul{padding:0;list-style:none}
+li{padding:6px 0;border-bottom:1px solid var(--line)}
+footer{font-size:13px;color:var(--dim);flex-wrap:wrap}
+a{color:var(--green)}
+@media(max-width:720px){
+main{width:min(95%,510px);margin:17px auto}
+header{font-size:10px;padding-bottom:12px}
+h1{margin:13px 4px}
+.layout{grid-template-columns:1fr;gap:10px}
+.trade,.result{gap:13px;border-radius:13px}
+.row,.choices{margin-top:6px}
+.result{gap:11px}
+h2{font-size:23px}
+strong{font-size:36px}
+.slot{padding:5px 0;font-size:11px}
+footer{font-size:12px}
+details{margin-top:10px}
+}
+</style>
+<main>
+<header><span class=brand><i></i>TIBER</span>Sample roster · Offline</header>
+<h1>Trade check<button id=reset>↺ Reset</button></h1>
+<div class=layout>
+<section class=trade aria-label="Hypothetical trade">
+<fieldset><legend>Send one or two players</legend>
+<div class=row><select id=first aria-label="First outgoing player"></select><select id=second aria-label="Second outgoing player, optional"></select></div>
+</fieldset>
+<fieldset><legend>Receive player 99</legend><div class=choices></div></fieldset>
+<button id=te>Try trading my only TE for an RB</button>
+</section>
+<section class=result aria-live=polite aria-atomic=true></section>
+</div>
+<details><summary id=checks>Calculation and checks</summary>
+<p>This offline example resets when you reload. Starters and bench players share 16 roster spots. Reserves and taxi players sit outside this pool. The two flex spots allow RB, WR or TE in FLEX and RB or WR in W/R.</p>
+<p>TIBER matches each player to at most one spot. The grid checks fixed positions first, then adds each flex spot and checks how many more starters can play. It shows coverage by position only. Injuries, byes, points and trade value are outside this check.</p>
+<ul></ul>
+</details>
+<footer><span>Sample roster. No trade is sent.</span><a href="https://github.com/Prometheus-Frameworks/TIBER-Fantasy/blob/bb202370d79e28dfb29bc41fa38935bbef29effa/shared/draftReviewScenario.ts" target="_blank" rel=noopener>TIBER source · bb20237</a></footer>
+</main>
+<script>
+/*
+MIT License
+
+Copyright (c) 2026 Prometheus Frameworks
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+const positions = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'WR', 'WR', 'K', 'DEF', 'RB', 'RB', 'RB', 'WR', 'WR', 'WR'];
+const roster = positions.map((position, index) => ({ player_id: String(index + 1), position, roster_state: index < 10 ? 'starter' : 'bench' }));
+const slots = { QB: 1, RB: 2, WR: 2, TE: 1, FLEX: 1, WRRB_FLEX: 1, K: 1, DEF: 1, BN: 6 };
+
+/** Pure hypothetical roster geometry. No scoring, ownership or execution inference. */
+const NON_STARTING = new Set(['BN', 'IR', 'RESERVE', 'TAXI']);
+const NON_ORDINARY = new Set(['IR', 'RESERVE', 'TAXI']);
+const ELIGIBILITY = {
+  QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], K: ['K'], DEF: ['DEF'],
+  FLEX: ['RB', 'WR', 'TE'], WRRB_FLEX: ['WR', 'RB'], REC_FLEX: ['WR', 'TE'], SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'],
+};
+const ordinary = (p) => p.roster_state === 'starter' || p.roster_state === 'bench';
+function summarize(players, slots) {
+  const pool = players.filter(ordinary);
+  const counts = {};
+  for (const player of pool) counts[player.position ?? 'UNKNOWN'] = (counts[player.position ?? 'UNKNOWN'] ?? 0) + 1;
+  const validCounts = Object.values(slots).every(n => Number.isInteger(n) && n >= 0 && n <= 256);
+  const slotEntries = Object.entries(slots).filter(([slot]) => !NON_STARTING.has(slot));
+  const supported = validCounts && slotEntries.every(([slot, n]) => n === 0 || Object.hasOwn(ELIGIBILITY, slot))
+    && pool.every(p => p.position !== null && ['QB', 'RB', 'WR', 'TE', 'K', 'DEF'].includes(p.position));
+  const capacity = validCounts ? Object.entries(slots).filter(([slot]) => !NON_ORDINARY.has(slot)).reduce((n, [, count]) => n + count, 0) : null;
+  const required = supported ? slotEntries.flatMap(([slot, count]) => Array.from({ length: count }, () => slot)) : [];
+  // Maximum bipartite matching handles flex without greedily stealing a required RB/WR.
+  const assignments = new Map();
+  function fill(slotIndex, seen) {
+    for (let i = 0; i < pool.length; i++) {
+      if (seen.has(i) || !ELIGIBILITY[required[slotIndex]].includes(pool[i].position)) continue;
+      seen.add(i);
+      const previous = assignments.get(i);
+      if (previous === undefined || fill(previous, seen)) { assignments.set(i, slotIndex); return true; }
+    }
+    return false;
+  }
+  if (supported) required.forEach((_, i) => fill(i, new Set()));
+  return {
+    total_roster_count: players.length, ordinary_roster_count: pool.length, ordinary_position_counts: counts,
+    ordinary_capacity: capacity, ordinary_open_slots: capacity === null ? null : Math.max(0, capacity - pool.length),
+    ordinary_over_capacity: capacity === null ? null : Math.max(0, pool.length - capacity),
+    position_only_lineup: supported ? { status: 'available', required_slots: required.length, fillable_slots: assignments.size, all_fillable: assignments.size === required.length }
+      : { status: 'unavailable', reason: 'Unknown position, unsupported lineup slot or invalid slot count.' },
+  };
+}
+function deriveRosterScenario(roster, slots, outgoingIds, incoming) {
+  const invalid = (reason) => ({ status: 'invalid_input', reason, before: null, after: null });
+  if (roster.length > 256 || Object.keys(slots).length > 32) return invalid('Roster or lineup exceeds supported bounds.');
+  if (!incoming || outgoingIds.length < 1 || outgoingIds.length > 2 || new Set(outgoingIds).size !== outgoingIds.length) return invalid('Choose one or two distinct outgoing players and one incoming player.');
+  if (new Set(roster.map(p => p.player_id)).size !== roster.length) return invalid('Roster identities must be unique.');
+  if (outgoingIds.some(id => !roster.some(p => p.player_id === id && ordinary(p)))) return invalid('Outgoing players must be on this observed ordinary roster.');
+  if (roster.some(p => p.player_id === incoming.player_id)) return invalid('Incoming player is already on this roster.');
+  return {
+    status: 'available', reason: null,
+    outgoing_player_ids: outgoingIds, incoming_player_id: incoming.player_id,
+    before: summarize(roster, slots),
+    after: summarize([...roster.filter(p => !outgoingIds.includes(p.player_id)), { ...incoming, roster_state: 'bench' }], slots),
+    removed_observed_starter_ids: roster.filter(p => p.roster_state === 'starter' && outgoingIds.includes(p.player_id)).map(p => p.player_id),
+    assumptions: [
+      'Hypothetical one- or two-player departure and one-player arrival; no trade executed.',
+      'Draft-board membership does not establish current ownership or manager willingness.',
+      'Position-only lineup feasibility ignores performance, health, schedule and reserve eligibility; it is not a recommended lineup.',
+      'Incoming player occupies an ordinary roster slot. Reserve and taxi players remain excluded from ordinary lineup capacity.',
+      'No point gain, trade value, acceptance probability or transaction recommendation is inferred.',
+    ],
+  };
+}
+
+const $=s=>document.querySelector(s),first=$('#first'),second=$('#second'),panel=$('.result');
+const incoming=position=>({player_id:'99',position});
+const choices=['QB','RB','WR','TE','K','DEF'];
+for(const select of [first,second]){
+  if(select===second)select.add(new Option('None',''));
+  for(const state of ['starter','bench']){
+    const group=document.createElement('optgroup');
+    group.label=state==='bench'?'Bench':'Starters';
+    for(const p of roster.filter(p=>p.roster_state===state))group.append(new Option(p.position+' '+p.player_id,p.player_id));
+    select.append(group);
+  }
+}
+$('.choices').innerHTML=choices.map(pos=>`<label><input type=radio name=position value="${pos}"><span>${pos}</span></label>`).join('');
+function coverage(out,arrival,format){
+  const grid=[],partial={};
+  let prior=0;
+  for(const [slot,n] of Object.entries(format)){
+    if(NON_STARTING.has(slot))continue;
+    for(let i=1;i<=n;i++){
+      partial[slot]=i;
+      const count=deriveRosterScenario(roster,partial,out,arrival).after.position_only_lineup.fillable_slots;
+      grid.push({slot:slot==='WRRB_FLEX'?'W/R':slot,filled:count>prior});
+      prior=count;
+    }
+  }
+  return grid;
+}
+const names={QB:'quarterback',RB:'running back',WR:'wide receiver',TE:'tight end',K:'kicker',DEF:'team defense'};
+function render(format=slots){
+  const out=[first.value,second.value].filter(Boolean),arrival=incoming($('input:checked').value);
+  const result=deriveRosterScenario(roster,format,out,arrival);
+  panel.classList.add('gap');
+  if(result.status!=='available'){
+    panel.innerHTML='<h2>Pick different players</h2><p>You picked the same player twice. Change one pick or choose None to send just one player.</p>';
+    return;
+  }
+  const {before,after}=result,lineup=after.position_only_lineup,space=after.ordinary_open_slots;
+  const known=lineup.status==='available',ok=known&&lineup.all_fillable;
+  panel.classList.toggle('gap',!ok);
+  const cells=known?coverage(out,arrival,format):[],gaps=[...new Set(cells.filter(c=>!c.filled).map(c=>c.slot))];
+  const unknown=Object.keys(format).filter(s=>!NON_STARTING.has(s)&&format[s]&&!Object.hasOwn(ELIGIBILITY,s));
+  const reason=unknown.length?'Unsupported lineup slot '+unknown.join(', ')+'. Eligibility rules are missing.':lineup.reason;
+  const explanation=ok?(space===1?'Two players leave and one arrives. You have room for one more player and can still fill both flex spots.':'Your roster is full. Every required position and both flex spots are covered.'):
+    known?gaps.map(g=>`The lineup needs a ${names[g]||g}. Your new ${names[arrival.position]} can’t fill the ${g} spot.`).join(' '):reason;
+  panel.innerHTML=`<h2>${ok?'Full lineup covered':known?'Missing '+gaps.join(' and '):'Lineup check unavailable'}</h2>
+  <div class=numbers><div><div class=label>Starters covered</div><strong>${known?lineup.fillable_slots+'<em> / '+lineup.required_slots+'</em>':'—'}</strong></div>
+  <div><div class=label>Open spots</div><strong>${space??'—'}</strong></div></div>
+  <div class=meta>Roster · ${before.ordinary_roster_count} → ${after.ordinary_roster_count} of ${after.ordinary_capacity??'—'} players</div>
+  ${known?'<div class=slots>'+cells.map(c=>`<span class="slot ${c.filled?'':'missing'}"><b aria-label="${c.filled?'Covered':'Missing'}">${c.filled?'✓':'×'}</b>${c.slot}</span>`).join('')+'</div>':''}
+  <p>${explanation}</p>`;
+}
+function preset(te=false){
+  first.value=te?'6':'4';second.value=te?'':'14';$('input[value=RB]').checked=true;render();
+}
+$('.trade').onchange=()=>render();
+$('#te').onclick=()=>preset(true);
+$('#reset').onclick=()=>preset();
+preset();
+function checks(){
+  const run=(out,pool=roster,format=slots)=>deriveRosterScenario(pool,format,out,incoming('RB'));
+  const a=run(['4','14']),b=run(['6']),c=run(['6'],[...roster,{player_id:'90',position:'TE',roster_state:'IR'}],{...slots,IR:2}),d=run(['4','14'],roster,{...slots,IDP_FLEX:1}),e=run(['4','4']);
+  const verifies=(r,n,k)=>r.before.ordinary_roster_count===16&&r.after.ordinary_roster_count===n&&r.after.ordinary_open_slots===16-n&&r.after.position_only_lineup.required_slots===10&&r.after.position_only_lineup.fillable_slots===k;
+  const tests=[[verifies(a,15,10),'WR 4 + WR 14 for RB 99 · One opening, 10/10 starters'],[verifies(b,16,9),'TE 6 for RB 99 · Full roster, 9/10 starters'],[verifies(c,16,9),'TE 90 on injured reserve · 9/10 starters with two IR spots'],[d.after.position_only_lineup.status==='unavailable'&&d.after.ordinary_open_slots===2,'Unsupported IDP_FLEX · Lineup unavailable, roster space still counted'],[e.status==='invalid_input'&&e.after===null,'Duplicate WR 4 · Selection rejected']];
+  $('#checks').textContent='How it works · '+tests.filter(t=>t[0]).length+'/5 checks passed';
+  $('ul').innerHTML=tests.map(([ok,label])=>'<li>'+(ok?'Pass':'FAIL')+' · '+label+'</li>').join('');
+}
+checks();
+</script>
+</html>
